@@ -1,3 +1,6 @@
+= 1.2.0 - 2024-11-09 =
+feat: add credit card field.
+
 = 1.1.0 - 2024-10-06 =
 feat: add stripe link for checkout redirection.
 

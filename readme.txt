@@ -2,9 +2,9 @@
 Contributors: payaddons
 Tags: contact form 7, payment, form, stripe, credit card
 Requires at least: 4.9
-Tested up to: 6.6.2
+Tested up to: 6.7
 Requires PHP: 5.6
-Stable tag: 1.1.1
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -14,15 +14,36 @@ Build your one-time and recurring payment form together with contact form 7 and 
 
 Contact Form 7 Stripe Payment addons is a payment solution to build your payment page or form with contact form 7. It’s the easiest way to create any one-time or recurring order form, payment form, or subscription event with all kinds payment methods like Credit Cards, PayPal, Google Pay, ApplePay, Afterpay, Affirm, ACH, Klarna, iDEAL, and more.
 
-With stripe payment addons for Contact Form 7, you can create custom payment forms and accept payments directly on your website using Stripe. Whether you're selling products, services, or accepting donations, Payment Addons for Elementor makes it easy to get paid.
+With stripe payment addons for Contact Form 7, you can create custom payment forms and accept payments directly on your website using Stripe. Whether you're selling products, services, or accepting donations, Payment Addons for Contact Form 7 makes it easy to get paid.
 
 == Features ==
 
-**🔒** **Checkout Redirect**: Redirct to stripe-host checkout page for one-time payment.
+🔒 Form Checkout Redirect
 
-**🔁** **Subscriptions(Pro)**: Add support for stripe checkout redirection.
+* Seamless redirection to Stripe-hosted checkout pages for one-time payments after submitting your form.
+* Dynamic form field for the pricing setting.
+* PCI-compliant payment processing
+* Full integration with Stripe Link for faster repeat purchases. (Pro)
 
-**🎉** **Checkout Form(Pro)**: Standing out by offering 30+ global payment options on a single, easily configurable and nice look checkout form with flexible layouts, multiple themes (coming soon).
+[documentation](https://cf7-docs.payaddons.com/basics/contact-form-7-checkout-redirect)
+[online demo](https://payaddons.com/contact-form-7-stripe-redirect-demo/)
+
+🔁 Flexible Subscriptions (Pro)
+
+* Create recurring payment plans with custom intervals
+* Automated billing and payment handling
+
+[documentation](https://cf7-docs.payaddons.com/basics/contact-form-7-checkout-redirect#subscription-payment-settings-pro)
+[online demo](https://payaddons.com/contact-form-7-stripe-redirect-demo/)
+
+💳 Embedded Credit Card Forms (Pro)
+
+* Integrate credit card fields directly into your forms
+* Support for dynamic pricing options
+* Custom subscription configurations
+* Real-time card validation
+
+[documentation](https://cf7-docs.payaddons.com/basics/contact-form-7-credit-card)
 
 == Frequently Asked Questions ==
 
@@ -46,8 +67,17 @@ No, this plugin is using WP REST API. So please make sure it is opening or just 
 == Screenshots ==
 1. setting 
 2. stripe checkout redirection
+3. stripe credit card 
 
 == Changelog ==
+= 1.2.0 =
+feat: add credit card field.
+
+= 1.1.0 =
+feat: add stripe link for checkout redirection.
+
+= 1.0.0 =
+First Release
 
 == Upgrade Notice ==
 None.

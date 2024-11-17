@@ -1,8 +1,27 @@
 <?php
 
+function cf7pa_sanitize_tooltip( $var ) {
+	return htmlspecialchars(
+		wp_kses(
+			html_entity_decode( $var ?? '' ),
+			array(
+				'br'     => array(),
+				'em'     => array(),
+				'strong' => array(),
+				'small'  => array(),
+				'span'   => array(),
+				'ul'     => array(),
+				'li'     => array(),
+				'ol'     => array(),
+				'p'      => array(),
+			)
+		)
+	);
+}
+
 function cf7pa_help_tip( $tip, $allow_html = false ) {
 	if ( $allow_html ) {
-		$sanitized_tip = wc_sanitize_tooltip( $tip );
+		$sanitized_tip = cf7pa_sanitize_tooltip( $tip );
 	} else {
 		$sanitized_tip = esc_attr( $tip );
 	}
@@ -19,7 +38,7 @@ function cf7pa_help_tip( $tip, $allow_html = false ) {
 	 *
 	 * @return string
 	 */
-	return apply_filters( 'cf7pa_help_tip', '<span class="epa-help-tip" data-tip="' . $sanitized_tip . '"></span>', $sanitized_tip, $tip, $allow_html );
+	return apply_filters( 'cf7pa_help_tip', '<span class="cf7pa-help-tip" tabindex="0" aria-label="' . $sanitized_tip . '" data-tip="' . $sanitized_tip . '"></span>', $sanitized_tip, $tip, $allow_html );
 }
 
 function cf7pa_upgrade_link() {
