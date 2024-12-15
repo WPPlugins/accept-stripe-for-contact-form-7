@@ -1,9 +1,10 @@
 <?php
 
-function cf7pa_sanitize_tooltip( $var ) {
+function cf7pa_sanitize_tooltip($var)
+{
 	return htmlspecialchars(
 		wp_kses(
-			html_entity_decode( $var ?? '' ),
+			html_entity_decode($var ?? ''),
 			array(
 				'br'     => array(),
 				'em'     => array(),
@@ -19,11 +20,12 @@ function cf7pa_sanitize_tooltip( $var ) {
 	);
 }
 
-function cf7pa_help_tip( $tip, $allow_html = false ) {
-	if ( $allow_html ) {
-		$sanitized_tip = cf7pa_sanitize_tooltip( $tip );
+function cf7pa_help_tip($tip, $allow_html = false)
+{
+	if ($allow_html) {
+		$sanitized_tip = cf7pa_sanitize_tooltip($tip);
 	} else {
-		$sanitized_tip = esc_attr( $tip );
+		$sanitized_tip = esc_attr($tip);
 	}
 
 	/**
@@ -38,11 +40,37 @@ function cf7pa_help_tip( $tip, $allow_html = false ) {
 	 *
 	 * @return string
 	 */
-	return apply_filters( 'cf7pa_help_tip', '<span class="cf7pa-help-tip" tabindex="0" aria-label="' . $sanitized_tip . '" data-tip="' . $sanitized_tip . '"></span>', $sanitized_tip, $tip, $allow_html );
+	return apply_filters('cf7pa_help_tip', '<span class="cf7pa-help-tip" tabindex="0" aria-label="' . $sanitized_tip . '" data-tip="' . $sanitized_tip . '"></span>', $sanitized_tip, $tip, $allow_html);
 }
 
-function cf7pa_upgrade_link() {
+function cf7pa_upgrade_link()
+{
 	echo '<section class="flex justify-center">
 	<a class="font-medium text-blue-600 dark:text-blue-500 hover:underline" href="' . esc_url(cf7pa_fs()->get_upgrade_url()) . '">' . esc_html__('Upgrade to unlock this feature!', 'contact-form-7-stripe-addon') . '</a>
 	</section>';
 }
+
+function cf7pa_get_form_setting($name)
+{
+	$current_form = WPCF7_ContactForm::get_current();
+	if ($current_form) {
+		return get_post_meta($current_form->id(), $name, true);
+	}
+	return null;
+}
+
+function cf7pa_hidden_field($hidden_fields)
+{
+	$checkout_settings = cf7pa_get_form_setting('cf7pa_checkout_form_setting');
+	$redirect_settings = cf7pa_get_form_setting('cf7pa_checkout_redirect_setting');
+	if (!empty($checkout_settings) && $checkout_settings['enable'] === 'yes') {
+		$hidden_fields['_cf7pa_form_checkout'] = true;
+		$hidden_fields['_cf7pa_version'] = CF7PA_PLUGIN_VERSION;
+	}
+	if (!empty($redirect_settings) && $redirect_settings['enable'] === 'yes') {
+		$hidden_fields['_cf7pa_form_redirect'] = true;
+		$hidden_fields['_cf7pa_version'] = CF7PA_PLUGIN_VERSION;
+	}
+	return $hidden_fields;
+}
+add_filter('wpcf7_form_hidden_fields', 'cf7pa_hidden_field');

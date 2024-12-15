@@ -150,10 +150,14 @@ class Rest_API_Stripe_Checkout_Controller extends \WP_REST_Controller {
 
 		if(count($response['invalid_fields']) === 0) {
 			$checkout_submission_name = $request->get_param( '_cf7pa_submission' );
+			$supported_payment_methods = $request->get_param( 'supported-payment-methods' );
 			if($checkout_submission_name) {
 				$submission_class = "CF7PA_Pay_Addons\\submission\\{$checkout_submission_name}";
 				if (class_exists($submission_class)) {
 					$checkout_submission = $submission_class::get_instance($item);
+					if(!empty($supported_payment_methods)) {
+						$checkout_submission->set_supported_payment_methods(explode('|', $supported_payment_methods));
+					}
 					$checkout_submission->process($response, $submission);
 				} else {
 					$response['status'] = 'stripe-invalid';

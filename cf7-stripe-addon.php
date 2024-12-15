@@ -3,7 +3,7 @@
 /**
  * Plugin Name: Accept Stripe Payment for Contact Form 7
  * Description: The easiest way to add STRIPE payment functionality to build your one-time and recurring payment form together with contact form 7 without creating an entire online store.
- * Version:     1.2.1
+ * Version:     1.3.0
  * Author:    	Payment Addons, support@payaddons.com 
  * Author URI:	https://payaddons.com
  * Text Domain: contact-form-7-stripe-addon

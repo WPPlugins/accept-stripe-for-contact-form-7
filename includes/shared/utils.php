@@ -135,6 +135,36 @@ class Utils {
 		return $currenciesOptions;
 	}
 
+	public static function get_all_payment_methods() {
+		return [
+			'automatic' => __('Automatic collect', 'elementor-pay-addons'),
+			'card' => __('Card', 'elementor-pay-addons'),
+			'us_bank_account'=> __('ACH Direct Debit', 'elementor-pay-addons'),
+			'affirm' => __('Affirm', 'elementor-pay-addons'),
+			'afterpay_clearpay' => __('Afterpay (Clearpay)', 'elementor-pay-addons'),
+			'alipay' => __('Alipay', 'elementor-pay-addons'),
+			'apple_pay' => __('Apple Pay', 'elementor-pay-addons'),
+			'au_becs_debit' => __('BECS direct debit', 'elementor-pay-addons'),
+			'bacs_debit' => __('Bacs Direct Debit', 'elementor-pay-addons'),
+			'bancontact' => __('Bancontact', 'elementor-pay-addons'),
+			'customer_balance' => __('Bank transfers ', 'elementor-pay-addons'),
+			'eps' => __('EPS', 'elementor-pay-addons'),
+			'fpx' => __('FPX', 'elementor-pay-addons'),
+			'giropay' => __('giropay', 'elementor-pay-addons'),
+			'google_pay' => __('Google Pay', 'elementor-pay-addons'),
+			'grabpay' => __('GrabPay', 'elementor-pay-addons'),
+			'ideal' => __('iDEAL', 'elementor-pay-addons'),
+			'klarna' => __('Klarna', 'elementor-pay-addons'),
+			'konbini' => __('Konbini', 'elementor-pay-addons'),
+			'p24' => __('P24', 'elementor-pay-addons'),
+			'paynow' => __('PayNow', 'elementor-pay-addons'),
+			'paypal' => __('PayPal', 'elementor-pay-addons'),
+			'sepa_debit' => __('SEPA Direct Debit', 'elementor-pay-addons'),
+			'sofort' => __('SOFORT', 'elementor-pay-addons'),
+			'wechat_pay' => __('WeChat Pay', 'elementor-pay-addons'),
+		];
+	}
+
 	public static function get_supported_payment_methods( $currency ) {
 		$default_methods = array(
 			'automatic' => __( 'Automatic collect', 'elementor-pay-addons' ),

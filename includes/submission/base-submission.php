@@ -16,6 +16,8 @@ class Base_Submission {
 
     static $session_prefix = 'cf7pa_user_data_';
 
+    protected $supported_payment_methods;
+
     public function __construct( $contact_form ) {
         $this->contact_form = $contact_form;
         add_action( 'init', [$this, 'start_session'], 1 );
@@ -40,6 +42,10 @@ class Base_Submission {
                 return self::$instance;
             }
         }
+    }
+
+    public function set_supported_payment_methods( $payment_methods ) {
+        $this->supported_payment_methods = $payment_methods;
     }
 
     function start_session() {
@@ -135,6 +141,10 @@ class Base_Submission {
             }
         }
         return $metadata;
+    }
+
+    public function store_post_data( $key ) {
+        set_transient( $key, $_POST );
     }
 
 }

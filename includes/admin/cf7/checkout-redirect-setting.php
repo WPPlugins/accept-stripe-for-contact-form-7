@@ -93,7 +93,7 @@ class Checkout_Redirect_Setting extends Settings_API {
             'enable'                           => 'no',
             'enable_link'                      => 'no',
             'stripe_link'                      => '',
-            'payment_type'                     => 'payment',
+            'payment_type'                     => 'onetime',
             'payment_method_types'             => ['automatic'],
             'submit_type'                      => 'auto',
             'success_url'                      => '',
@@ -179,7 +179,7 @@ class Checkout_Redirect_Setting extends Settings_API {
                 'label'       => esc_html__( 'Payment Type', 'contact-form-7-stripe-addon' ),
                 'value'       => $settings['payment_type'],
                 'options'     => [
-                    'payment'      => esc_html__( 'One-time', 'contact-form-7-stripe-addon' ),
+                    'onetime'      => esc_html__( 'One-time', 'contact-form-7-stripe-addon' ),
                     'subscription' => esc_html__( 'Subscription (pro)', 'contact-form-7-stripe-addon' ),
                     'flex'         => esc_html__( 'Flex (pro)', 'contact-form-7-stripe-addon' ),
                 ],

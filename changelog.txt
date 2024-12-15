@@ -1,3 +1,6 @@
+= 1.3.0 - 2024-12-07 =
+feat: add payment element field.
+
 = 1.2.0 - 2024-11-09 =
 feat: add credit card field.
 

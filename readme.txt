@@ -2,9 +2,9 @@
 Contributors: payaddons
 Tags: contact form 7, payment, form, stripe, credit card
 Requires at least: 4.9
-Tested up to: 6.7
+Tested up to: 6.7.1
 Requires PHP: 5.6
-Stable tag: 1.2.0
+Stable tag: 1.3.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -44,6 +44,16 @@ With stripe payment addons for Contact Form 7, you can create custom payment for
 * Real-time card validation
 
 [documentation](https://cf7-docs.payaddons.com/basics/contact-form-7-credit-card)
+[online demo](https://payaddons.com/contact-form-7-stripe-credit-card-demo/)
+
+💳 Embedded Payment Elements (Pro)
+
+* Multiple payment methods with one-time & recurring support, including Credit Cards, Google Pay, ApplePay, WeChat Pay, Alipay, Afterpay, ACH, Klarna, iDEAL, FPX, Grabpay, OXXO, Multibanco, Bancontact, EPS, P24, Giropay, Affirm, and more.
+* Mutiple layouts, dark and light themes, and so on.
+* Dynamic to enable Google Pay & Apple Pay.
+
+[documentation](https://cf7-docs.payaddons.com/basics/contact-form-7-payment-element)
+[online demo](https://payaddons.com/contact-form-7-stripe-payment-element-demo/)
 
 == Frequently Asked Questions ==
 
@@ -68,8 +78,12 @@ No, this plugin is using WP REST API. So please make sure it is opening or just 
 1. setting 
 2. stripe checkout redirection
 3. stripe credit card 
+4. stripe payment element 
 
 == Changelog ==
+= 1.3.0 =
+feat: add payment element field for multiple payment methods.
+
 = 1.2.0 =
 feat: add credit card field.
 
