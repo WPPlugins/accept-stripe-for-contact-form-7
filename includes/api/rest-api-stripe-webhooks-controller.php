@@ -50,16 +50,12 @@ class Rest_API_Stripe_Webhooks_Controller extends \WP_REST_Controller {
             $type = $event['type'];
             $object = $event['data']['object'];
             switch ( $type ) {
-                case 'checkout.session':
-                    // do nothing
-                    break;
+                case 'checkout.session.completed':
                 case 'checkout.session.async_payment_succeeded':
-                    $intent = Stripe_API::retrieve_payment_intent( $object['payment_intent'], array() );
-                    $this->send_payment_success_email( $intent, null );
-                    break;
                 case 'checkout.session.async_payment_failed':
-                    $intent = Stripe_API::retrieve_payment_intent( $object['payment_intent'], array() );
-                    $this->send_payment_failed_email( $intent );
+                    $this->trigger_contact_form_7_submit( $object['id'] );
+                    break;
+                case 'charge.succeeded':
                     break;
                 case 'invoice.upcoming':
                     break;
@@ -97,77 +93,51 @@ class Rest_API_Stripe_Webhooks_Controller extends \WP_REST_Controller {
         // Send an email to the customer asking them to retry their order
     }
 
-    public static function get_receipt_placeholders( $payment_intent_id, $last_payment_error = array() ) {
-        $payment_intent = Stripe_API::retrieve_payment_intent( $payment_intent_id, array(
-            'expand' => array('customer', 'payment_method', 'latest_charge'),
-        ) );
-        $placeholders = array();
-        $billDetail = $payment_intent['payment_method']['billing_details'];
-        $shippingDetail = $payment_intent['shipping'];
-        $charge = $payment_intent['latest_charge'];
-        if ( !empty( $payment_intent['customer'] ) ) {
-            $customer = Stripe_API::retrieve_customer( $payment_intent['customer']['id'], array() );
-            $placeholders['customer.email'] = $customer['email'];
-            $placeholders['customer.name'] = $customer['name'];
-            $placeholders['customer.phone'] = $customer['phone'];
-            $placeholders['customer.address.country'] = $customer['address']['country'];
-            $placeholders['customer.address.state'] = $customer['address']['state'];
-            $placeholders['customer.address.city'] = $customer['address']['city'];
-            $placeholders['customer.address.line1'] = $customer['address']['line1'];
-            $placeholders['customer.address.line2'] = $customer['address']['line2'];
-            $placeholders['customer.address.postal_code'] = $customer['address']['postal_code'];
-        }
-        if ( empty( $placeholders['customer.name'] ) ) {
-            $placeholders['customer.name'] = $billDetail['name'];
-        }
-        if ( empty( $placeholders['customer.email'] ) ) {
-            $placeholders['customer.email'] = $billDetail['email'];
-        }
-        $placeholders['payment_intent_id'] = $payment_intent['id'];
-        $placeholders['description'] = $payment_intent['description'];
-        $placeholders['amount'] = intval( $payment_intent['amount'] / 100 );
-        $placeholders['currency'] = $payment_intent['currency'];
-        $placeholders['created'] = Utils::format_stripe_date( $payment_intent['created'] );
-        $placeholders['amount_currency'] = Utils::format_amount_with_symbol( $payment_intent['amount'], $payment_intent['currency'] );
-        if ( !empty( $payment_intent['metadata'] ) ) {
-            self::append_metadata_placeholder( $payment_intent, $placeholders );
-        }
-        $placeholders['billing_detail.address.country'] = $billDetail['address']['country'];
-        $placeholders['billing_detail.address.state'] = $billDetail['address']['state'];
-        $placeholders['billing_detail.address.city'] = $billDetail['address']['city'];
-        $placeholders['billing_detail.address.line1'] = $billDetail['address']['line1'];
-        $placeholders['billing_detail.address.line2'] = $billDetail['address']['line2'];
-        $placeholders['billing_detail.address.postal_code'] = $billDetail['address']['postal_code'];
-        $placeholders['billing_detail.address.formatted'] = Utils::get_formatted_address( $billDetail['address'] );
-        $placeholders['billing_detail.email'] = $billDetail['email'];
-        $placeholders['billing_detail.name'] = $billDetail['name'];
-        $placeholders['billing_detail.phone'] = $billDetail['phone'];
-        $placeholders['payment_method.type'] = $payment_intent['payment_method']['type'];
-        $placeholders['payment_method.card.brand'] = $payment_intent['payment_method']['card']['brand'];
-        $placeholders['payment_method.card.last4'] = $payment_intent['payment_method']['card']['last4'];
-        if ( !empty( $shippingDetail ) ) {
-            $placeholders['shipping_detail.address.country'] = $shippingDetail['address']['country'];
-            $placeholders['shipping_detail.address.state'] = $shippingDetail['address']['state'];
-            $placeholders['shipping_detail.address.city'] = $shippingDetail['address']['city'];
-            $placeholders['shipping_detail.address.line1'] = $shippingDetail['address']['line1'];
-            $placeholders['shipping_detail.address.line2'] = $shippingDetail['address']['line2'];
-            $placeholders['shipping_detail.address.postal_code'] = $shippingDetail['address']['postal_code'];
-            $placeholders['shipping_detail.address.formatted'] = Utils::get_formatted_address( $shippingDetail['address'] );
-            $placeholders['shipping_detail.name'] = $shippingDetail['name'];
-            $placeholders['shipping_detail.phone'] = $shippingDetail['phone'];
-        }
-        if ( !empty( $last_payment_error ) ) {
-            $placeholders['error.message'] = $last_payment_error['message'];
-        }
-        $placeholders['receipt.url'] = $charge['receipt_url'];
-        return $placeholders;
+    public function is_redirect_based_payment_method( $charge ) {
+        $payment_method = $charge['payment_method_details']['type'];
+        $redirection_prone = [
+            'paypal',
+            'ideal',
+            'giropay',
+            'bancontact',
+            'sofort',
+            'p24',
+            'eps',
+            'fpx',
+            'bacs_debit',
+            'au_becs_debit',
+            'grabpay',
+            'oxxo',
+            'alipay',
+            'wechat_pay'
+        ];
+        return in_array( $payment_method, $redirection_prone );
     }
 
-    public static function append_metadata_placeholder( &$payment_intent, &$placeholders ) {
-        $placeholders['metadata'] = wp_json_encode( $payment_intent['metadata'] );
-        $payment_intent_metadata = $payment_intent['metadata']->toArray();
-        foreach ( $payment_intent_metadata as $k => $v ) {
-            $placeholders['metadata.' . $k] = $v;
+    public function trigger_contact_form_7_submit( $key ) {
+        $form_data = get_transient( $key );
+        if ( $form_data ) {
+            // Remove the transient to prevent multiple submissions
+            delete_transient( $key );
+            // Restore POST data
+            // Set up the original AJAX action
+            $_POST = $form_data;
+            $form_id = $form_data['_wpcf7'];
+            // Trigger Contact Form 7 submission
+            $contact_form = wpcf7_contact_form( $form_id );
+            if ( $contact_form ) {
+                // Submit the form
+                $result = $contact_form->submit();
+                if ( $result['status'] === 'mail_sent' ) {
+                    Logger::info( 'Form submitted successfully for form ID: ' . $form_id );
+                } else {
+                    Logger::error( 'Form submission failed for form ID: ' . $form_id . '. Status: ' . $result['status'] );
+                }
+            } else {
+                Logger::error( 'Contact form not found for ID: ' . $form_id );
+            }
+            // Prevent further execution
+            exit;
         }
     }
 

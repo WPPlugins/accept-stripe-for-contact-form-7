@@ -10,6 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 use CF7PA_Pay_Addons\Stripe\Stripe_API;
 use CF7PA_Pay_Addons\Shared\Security_Utils;
 use CF7PA_Pay_Addons\Shared\Logger;
+use CF7PA_Pay_Addons\Admin\CF7\Checkout_Redirect_Setting;
 use CF7PA_Pay_Addons\submission\Form_Redirection_Submission;
 
 class Rest_API_Stripe_Checkout_Controller extends \WP_REST_Controller {
@@ -49,11 +50,9 @@ class Rest_API_Stripe_Checkout_Controller extends \WP_REST_Controller {
 	}
 
 	public function retrieve_checkout_session( \WP_REST_Request $request ) {
-		$postData = $request->get_params();
-		$session_id = sanitize_text_field( $postData['session_id'] );
-		$stored_data = Form_Redirection_Submission::get_session_transient();
-		if ($stored_data && isset($stored_data['form_id']) && isset($stored_data['post_data'])) {
-			$form_id = $stored_data['form_id'];
+		$stored_data = Form_Redirection_Submission::get_post_data_by_session();
+		if ($stored_data && isset($stored_data['_wpcf7'])) {
+			$form_id = $stored_data['_wpcf7'];
 		}
 		// Retrieve the Contact Form 7 form messages
 		$form = \WPCF7_ContactForm::get_instance($form_id);
@@ -61,17 +60,23 @@ class Rest_API_Stripe_Checkout_Controller extends \WP_REST_Controller {
 			return new \WP_Error('form_not_found', __('Contact form not found' . $form_id), array('status' => 404));
 		}
 
+		if(!Form_Redirection_Submission::is_submission_enable($form_id, Checkout_Redirect_Setting::$_setting_id)) {
+			return new \WP_Error('form_checkout_disabled', __('form checkout is disabled' . $form_id), array('status' => 401));
+		}
+
 		$messages = $form->prop('messages');
 		if (empty($messages)) {
 			$messages = wpcf7_messages();
 		}
 
+		$postData = $request->get_params();
+		$session_id = sanitize_text_field( $postData['session_id'] );
 		try {
 			$session = Stripe_API::retrieve_checkout_session( $session_id, [ 'expand' => ['payment_intent'] ] );
 			return new \WP_REST_Response( [
 				'status' => $session->payment_intent->status ?? $session->payment_status, // stripe link doesn't have payment intent
 				'messages' => $messages,
-				'form_id' => $form_id,
+				'form_id' => (int)$form_id,
 			] );
 		} catch ( \Exception $ex ) {
 			Logger::error( 'retrieve_checkout_session ' . $ex->getMessage() );

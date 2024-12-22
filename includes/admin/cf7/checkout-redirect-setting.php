@@ -11,6 +11,8 @@ use CF7PA_Pay_Addons\Shared\Logger;
 class Checkout_Redirect_Setting extends Settings_API {
     public static $_prefix = 'cf7pacr';
 
+    public static $_setting_id = 'cf7pa_checkout_redirect_setting';
+
     public function __construct() {
         if ( is_admin() ) {
             add_filter(
@@ -71,10 +73,10 @@ class Checkout_Redirect_Setting extends Settings_API {
         // For new forms, we might need to save immediately after creation
         if ( empty( $form_id ) ) {
             add_action( 'wpcf7_after_create', function ( $contact_form ) use($settings) {
-                update_post_meta( $contact_form->id(), 'cf7pa_checkout_redirect_setting', $settings );
+                update_post_meta( $contact_form->id(), self::$_setting_id, $settings );
             } );
         } else {
-            update_post_meta( $form_id, 'cf7pa_checkout_redirect_setting', $settings );
+            update_post_meta( $form_id, self::$_setting_id, $settings );
         }
     }
 
@@ -88,7 +90,7 @@ class Checkout_Redirect_Setting extends Settings_API {
 
     function cf7_payment_settings_panel_html( $post ) {
         $form_id = $post->id();
-        $settings = get_post_meta( $form_id, 'cf7pa_checkout_redirect_setting', true );
+        $settings = get_post_meta( $form_id, self::$_setting_id, true );
         $settings = wp_parse_args( $settings, array(
             'enable'                           => 'no',
             'enable_link'                      => 'no',

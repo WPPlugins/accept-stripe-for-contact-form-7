@@ -63,28 +63,18 @@ class Base_Submission {
         return $current_url;
     }
 
-    // Function to set session-specific transient
-    static function set_session_transient( $data, $expiration = 3600 ) {
-        $session_id = session_id();
-        set_transient( self::$session_prefix . $session_id, $data, $expiration );
-    }
-
-    // Function to get session-specific transient
-    static function get_session_transient() {
-        $session_id = session_id();
-        return get_transient( self::$session_prefix . $session_id );
-    }
-
-    static function clear_session_transient() {
-        $session_id = session_id();
-        delete_transient( self::$session_prefix . $session_id );
-    }
-
     protected function is_subscription( $form_settings ) {
         return false;
     }
 
-    protected function get_form_settings( $contact_form_data, $contact_form_seting ) {
+    // to be override
+    protected function get_contact_form_settings() {
+        $form_id = $this->get_contact_form()->id();
+        return get_post_meta( $form_id, 'cf7pa_checkout_redirect_setting', true );
+    }
+
+    protected function get_form_settings( $contact_form_data ) {
+        $contact_form_seting = $this->get_contact_form_settings();
         $processed_fields = [];
         $field_types = [
             'email_field',
@@ -145,6 +135,31 @@ class Base_Submission {
 
     public function store_post_data( $key ) {
         set_transient( $key, $_POST );
+    }
+
+    static function is_submission_enable( $form_id, $form_setting_id ) {
+        // Get payment settings
+        $form_settings = get_post_meta( $form_id, $form_setting_id, true );
+        // Check if payment is enabled for this form
+        if ( empty( $form_settings ) || empty( $form_settings['enable'] ) || $form_settings['enable'] == 'no' ) {
+            return false;
+        }
+        return true;
+    }
+
+    static function store_post_data_by_session( $expiration = 3600 ) {
+        $session_id = session_id();
+        set_transient( self::$session_prefix . $session_id, $_POST, $expiration );
+    }
+
+    static function get_post_data_by_session() {
+        $session_id = session_id();
+        return get_transient( self::$session_prefix . $session_id );
+    }
+
+    static function clear_session_transient() {
+        $session_id = session_id();
+        delete_transient( self::$session_prefix . $session_id );
     }
 
 }

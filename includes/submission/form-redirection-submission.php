@@ -11,6 +11,7 @@ if (! defined('ABSPATH')) {
 use CF7PA_Pay_Addons\Stripe\Stripe_API;
 use CF7PA_Pay_Addons\Shared\Logger;
 use CF7PA_Pay_Addons\Shared\Utils;
+use CF7PA_Pay_Addons\Admin\CF7\Checkout_Redirect_Setting;
 
 class Form_Redirection_Submission extends Base_Submission
 {
@@ -18,7 +19,11 @@ class Form_Redirection_Submission extends Base_Submission
 	public function __construct($contact_form)
 	{
 		parent::__construct($contact_form);
-		add_action('wp', [$this, 'session_checkout_handler_return']);
+	}
+
+	final function get_contact_form_settings() {
+		$form_id = $this->get_contact_form()->id();
+		return get_post_meta($form_id, Checkout_Redirect_Setting::$_setting_id, true);
 	}
 
 	public function process(&$response, $submission)
@@ -26,33 +31,29 @@ class Form_Redirection_Submission extends Base_Submission
 		// Get form ID
 		$form_id = $this->get_contact_form()->id();
 
-		// Get payment settings
-		$form_settings = get_post_meta($form_id, 'cf7pa_checkout_redirect_setting', true);
-
-		// Check if payment is enabled for this form
-		if (empty($form_settings) || empty($form_settings['enable']) || $form_settings['enable'] == 'no') {
+		if(!self::is_submission_enable($form_id, Checkout_Redirect_Setting::$_setting_id)) {
 			return;
 		}
-
 		// Get form data
 		$form_data = $submission->get_posted_data();
-
-		$is_stripe_link = $form_settings['enable_link'] == 1;
-
+		
+		// Store POST data in transient for check status
+		self::store_post_data_by_session();
+		
 		// Create Checkout Session
 		try {
-			// Store form ID and POST data in transient for later use
-			self::set_session_transient([
-				'form_id' => $form_id,
-				'post_data' => $_POST
-			]);
-
 			$redirect_link = '';
-			if($is_stripe_link) {
+
+			$form_settings = $this->get_contact_form_settings();
+			$is_stripe_link = $form_settings['enable_link'] == 1;
+			if ($is_stripe_link) {
 				$redirect_link = $form_settings['stripe_link'];
 			} else {
-				$checkout_session = $this->create_session_checkout($form_data, $form_settings);
+				$checkout_session = $this->create_session_checkout($form_data);
 				$redirect_link = $checkout_session->url;
+				
+				// Store POST data in transient for webhook later use
+				$this->store_post_data($checkout_session->id);
 			}
 			$response['status'] = 'stripe-checkout-success';
 			$response['redirectUrl'] = $redirect_link;
@@ -63,16 +64,16 @@ class Form_Redirection_Submission extends Base_Submission
 		}
 	}
 
-	public function create_session_checkout($contact_form_data, $contact_form_seting) {
-		$session_checkout_args = $this->collect_session_checkout_args($contact_form_data, $contact_form_seting);
+	public function create_session_checkout($contact_form_data) {
+		$session_checkout_args = $this->collect_session_checkout_args($contact_form_data);
 
 		$session_checkout = Stripe_API::create_checkout_session($session_checkout_args);
 
 		return $session_checkout;
 	}
 
-	protected function collect_session_checkout_args($contact_form_data, $contact_form_seting) {
-		$form_settings = $this->get_form_settings($contact_form_data, $contact_form_seting);
+	protected function collect_session_checkout_args($contact_form_data) {
+		$form_settings = $this->get_form_settings($contact_form_data);
 
 		$is_subscription = $this->is_subscription($form_settings);;
 
@@ -206,59 +207,5 @@ class Form_Redirection_Submission extends Base_Submission
 			}
 		}
 		return $checkout_session;	
-	}
-
-	public function session_checkout_handler_return()
-	{
-		if (isset($_GET['session_id'])) {
-			$session_id = $_GET['session_id'];
-	
-			// Verify the payment status
-			try {
-				$session = Stripe_API::retrieve_checkout_session($session_id, []);
-	
-				if ($session->payment_status === 'paid') {
-					$stored_data = self::get_session_transient();
-	
-					if ($stored_data && isset($stored_data['form_id']) && isset($stored_data['post_data'])) {
-						$form_id = $stored_data['form_id'];
-						$post_data = $stored_data['post_data'];
-	
-						// Restore POST data
-						$_POST = $post_data;
-
-						// Trigger Contact Form 7 submission
-						$contact_form = wpcf7_contact_form($form_id);
-						if ($contact_form) {
-							// Remove our hook temporarily
-							remove_action('wpcf7_before_send_mail', [$this, 'session_checkout_handler']);
-
-							// Submit the form
-							$result = $contact_form->submit();
-
-							// Reattach our hook
-							add_action('wpcf7_before_send_mail', [$this, 'session_checkout_handler'], 10, 3);
-	
-							if ($result['status'] === 'mail_sent') {
-								Logger::info('Form submitted successfully for form ID: ' . $form_id);
-							} else {
-								Logger::error('Form submission failed for form ID: ' . $form_id . '. Status: ' . $result['status']);
-							}
-						} else {
-							Logger::error('Contact form not found for ID: ' . $form_id);
-						}
-	
-						// Clear the transient
-						// self::clear_session_transient();
-					} else {
-						Logger::error('Stored data not found for session ID: ' . $session_id);
-					}
-				} else {
-					Logger::info('Payment not completed for session ID: ' . $session_id);
-				}
-			} catch (\Exception $e) {
-				Logger::error('Error processing Stripe session: ' . $e->getMessage());
-			}
-		}
 	}
 }
