@@ -52,7 +52,7 @@ class Checkout_Redirect_Setting extends Settings_API {
             'terms_of_service'                 => $this->get_text_field_value( $payment_settings, 'terms_of_service', 'no' ),
             'allow_promotion_codes'            => $this->get_text_field_value( $payment_settings, 'allow_promotion_codes', 'no' ),
             'billing_address_collection'       => $this->get_text_field_value( $payment_settings, 'billing_address_collection', 'no' ),
-            'shipping_address_collection'      => array_map( 'sanitize_text_field', $payment_settings['shipping_address_collection'] ),
+            'shipping_address_collection'      => array_map( 'sanitize_text_field', $payment_settings['shipping_address_collection'] ?? [] ),
             'email_field'                      => ( isset( $payment_settings['email_field'] ) ? sanitize_text_field( $payment_settings['email_field'] ) : '' ),
             'onetime_currency'                 => ( isset( $payment_settings['onetime_currency'] ) ? sanitize_text_field( $payment_settings['onetime_currency'] ) : '' ),
             'onetime_amount_field'             => ( isset( $payment_settings['onetime_amount_field'] ) ? sanitize_text_field( $payment_settings['onetime_amount_field'] ) : '' ),
