@@ -73,14 +73,51 @@ class Rest_API_Stripe_Checkout_Controller extends \WP_REST_Controller {
 		$session_id = sanitize_text_field( $postData['session_id'] );
 		try {
 			$session = Stripe_API::retrieve_checkout_session( $session_id, [ 'expand' => ['payment_intent'] ] );
+			$payment_status = $session->payment_intent->status ?? $session->payment_status;
+			if (($payment_status == 'paid' || $payment_status == 'succeeded') && $session->payment_link) {
+				return $this->handle_payment_link_callback($stored_data, $messages);
+			}
 			return new \WP_REST_Response( [
-				'status' => $session->payment_intent->status ?? $session->payment_status, // stripe link doesn't have payment intent
+				'status' => $payment_status,
 				'messages' => $messages,
 				'form_id' => (int)$form_id,
 			] );
 		} catch ( \Exception $ex ) {
 			Logger::error( 'retrieve_checkout_session ' . $ex->getMessage() );
 			return new \WP_Error( 'stripe_error', __( $ex->getMessage() ), array( 'status' => 400 ) );
+		}
+	}
+
+	public function handle_payment_link_callback($form_data, $messages) {
+		$form_id = $form_data['_wpcf7'];
+		$form_settings = get_post_meta($form_id, Checkout_Redirect_Setting::$_setting_id, true);
+		$is_stripe_link = $form_settings['enable_link'] == 'yes';
+
+		if(!$is_stripe_link) return;
+
+		$_POST = $form_data;
+
+		// Trigger Contact Form 7 submission
+
+		$contact_form = wpcf7_contact_form($form_id);
+		if ($contact_form) {
+			// Submit the form
+			$result = $contact_form->submit();
+			if ($result['status'] === 'mail_sent') {
+				Form_Redirection_Submission::clear_session_transient();
+				return new \WP_REST_Response( [
+					'status' => 'succeeded',
+					'messages' => $messages,
+					'form_id' => (int)$form_id,
+				] );
+			}
+			else {
+				Logger::error('email sent failed: ' . $result['message']);
+				return new \WP_Error( 'stripe_error', $result['message'], array( 'status' => 400 ) );
+			}
+		} else {
+			Logger::error('Contact form not found for ID: ' . $form_id);
+			return new \WP_Error('stripe_error', 'Contact form not found for ID: ' . $form_id, array('status' => 404));
 		}
 	}
 

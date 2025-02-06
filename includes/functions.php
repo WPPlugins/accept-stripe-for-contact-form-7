@@ -74,3 +74,20 @@ function cf7pa_hidden_field($hidden_fields)
 	return $hidden_fields;
 }
 add_filter('wpcf7_form_hidden_fields', 'cf7pa_hidden_field');
+
+// skip spam if checkout form
+function cf7pa_skip_spam_filter ($skip, $submission) {
+	$checkout_settings = cf7pa_get_form_setting('cf7pa_checkout_form_setting');
+	if (!empty($checkout_settings) && $checkout_settings['enable'] === 'yes') {
+		return true;
+	}
+	return $skip;
+};
+add_filter('wpcf7_skip_spam_check', 'cf7pa_skip_spam_filter', 10, 2);
+
+// Start session if not already started
+add_action('init', function() {
+	if (!session_id()) {
+			session_start();
+	}
+});

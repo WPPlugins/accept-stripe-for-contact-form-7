@@ -1,10 +1,10 @@
-=== Accept Stripe Payment for Contact Form 7 ===
+=== Contact Form 7 Stripe Integration Addon ===
 Contributors: payaddons
-Tags: contact form 7, payment, form, stripe, credit card
+Tags: contact form 7, form, stripe, credit card, google pay
 Requires at least: 4.9
 Tested up to: 6.7.1
 Requires PHP: 5.6
-Stable tag: 1.3.2
+Stable tag: 1.4.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -12,7 +12,7 @@ Build your one-time and recurring payment form together with contact form 7 and 
 
 == Description ==
 
-Contact Form 7 Stripe Payment addons is a payment solution to build your payment page or form with contact form 7. It’s the easiest way to create any one-time or recurring order form, payment form, or subscription event with all kinds payment methods like Credit Cards, PayPal, Google Pay, ApplePay, Afterpay, Affirm, ACH, Klarna, iDEAL, and more.
+Contact Form 7 Stripe Payment addon is a payment solution to build your payment page or form with contact form 7. It’s the easiest way to create any one-time or recurring order form, payment form, or subscription event with all kinds payment methods like Credit Cards, PayPal, Google Pay, ApplePay, Afterpay, Affirm, ACH, Klarna, iDEAL, and more.
 
 With stripe payment addons for Contact Form 7, you can create custom payment forms and accept payments directly on your website using Stripe. Whether you're selling products, services, or accepting donations, Payment Addons for Contact Form 7 makes it easy to get paid.
 
@@ -22,7 +22,8 @@ With stripe payment addons for Contact Form 7, you can create custom payment for
 
 * Seamless redirection to Stripe-hosted checkout pages for one-time payments after submitting your form.
 * Dynamic form field for the pricing setting.
-* PCI-compliant payment processing
+* Sending CF7 email after payment success. (webhook is required to setup)
+* PCI-compliant payment processing.
 * Full integration with Stripe Link for faster repeat purchases. (Pro)
 
 [documentation](https://cf7-docs.payaddons.com/basics/contact-form-7-checkout-redirect)
@@ -55,6 +56,14 @@ With stripe payment addons for Contact Form 7, you can create custom payment for
 [documentation](https://cf7-docs.payaddons.com/basics/contact-form-7-payment-element)
 [online demo](https://payaddons.com/contact-form-7-stripe-payment-element-demo/)
 
+📧 Email Notification (Pro)
+
+We currently offer notifications for three event types, You can design your email templates with built-in placeholder fields like amount, currency, customer email, address, etc...
+
+* Payment Succeeded
+* Payment Failed
+* Customer Invoice
+
 == Frequently Asked Questions ==
 
 = Does this plugin only support stripe gateway? What about PayPal? =
@@ -81,6 +90,9 @@ No, this plugin is using WP REST API. So please make sure it is opening or just 
 4. stripe payment element 
 
 == Changelog ==
+= 1.4.0 =
+feat: add email notifications.
+
 = 1.3.0 =
 feat: add payment element field for multiple payment methods.
 

@@ -36,6 +36,8 @@ class Form_Redirection_Submission extends Base_Submission
 		}
 		// Get form data
 		$form_data = $submission->get_posted_data();
+		// append form id
+		$form_data['form_id'] = $form_id;	
 		
 		// Store POST data in transient for check status
 		self::store_post_data_by_session();
@@ -45,7 +47,7 @@ class Form_Redirection_Submission extends Base_Submission
 			$redirect_link = '';
 
 			$form_settings = $this->get_contact_form_settings();
-			$is_stripe_link = $form_settings['enable_link'] == 1;
+			$is_stripe_link = $form_settings['enable_link'] == 'yes';
 			if ($is_stripe_link) {
 				$redirect_link = $form_settings['stripe_link'];
 			} else {
@@ -61,6 +63,8 @@ class Form_Redirection_Submission extends Base_Submission
 			// Handle errors
 			$response['status'] = 'stripe-invalid';
 			$response['message'] = $e->getMessage();
+
+			Logger::error('create session checkout failed:' . $e->getMessage());
 		}
 	}
 
@@ -122,9 +126,6 @@ class Form_Redirection_Submission extends Base_Submission
 			}
 
 			if ($form_settings['automatic_tax'] == 'yes') {
-				$checkout_session['automatic_tax'] = ['enabled' => true];
-				$checkout_session['tax_id_collection'] = ['enabled' => true];
-
 				$line_item['price_data']['tax_behavior'] = $form_settings['tax_behavior'];
 			}
 		}
@@ -149,6 +150,14 @@ class Form_Redirection_Submission extends Base_Submission
 			'billing_address_collection' => $form_settings['billing_address_collection'] == 'yes' ? 'required' : 'auto',
 			'allow_promotion_codes' => $form_settings['allow_promotion_codes'] == 'yes' ? true : false,
 		];
+
+		if ($form_settings['automatic_tax'] == 'yes') {
+			$checkout_session['automatic_tax'] = ['enabled' => true];
+			$checkout_session['tax_id_collection'] = [
+				'enabled' => true,
+				'required' => 'if_supported',
+			];
+		}
 
 		if(in_array('automatic', $checkout_session['payment_method_types'])) {
 			unset($checkout_session['payment_method_types']);
@@ -180,22 +189,14 @@ class Form_Redirection_Submission extends Base_Submission
 
 		$checkout_session['payment_intent_data'] = [];
 		$checkout_session['subscription_data'] = [];
-		if (!empty($form_settings['metadata'])) {
-			$meta_list = $form_settings['metadata'];
-			foreach($meta_list as $meta) {
-				$key = $meta['metadata_key'];
-  			if ($key !== '') {
-    			$meta_obj[$key] = $meta['metadata_value'];
-  			}
-			}
-
-			if(!$is_subscription && !empty($meta_obj)) {
-				$checkout_session['payment_intent_data']['metadata'] = $meta_obj;
-			}
-			if($is_subscription && !empty($meta_obj)) {
-				$checkout_session['subscription_data']['metadata'] = $meta_obj;	
-			}
+		$meta_obj = $this->get_form_metadata($contact_form_data);
+		if (!$is_subscription && !empty($meta_obj)) {
+			$checkout_session['payment_intent_data']['metadata'] = $meta_obj;
 		}
+		if ($is_subscription && !empty($meta_obj)) {
+			$checkout_session['subscription_data']['metadata'] = $meta_obj;
+		}
+		$checkout_session['metadata'] = $meta_obj;
 
 		if($name) {
 			$description = Utils::format_stripe_desc($name, $desc);

@@ -11,6 +11,7 @@ use CF7PA_Pay_Addons\Stripe\Stripe_Settings;
 use CF7PA_Pay_Addons\API\Rest_API_Stripe_Checkout_Controller;
 use CF7PA_Pay_Addons\API\Rest_API_Stripe_Webhooks_Controller;
 use CF7PA_Pay_Addons\API\Rest_API_Settings_Controller;
+use CF7PA_Pay_Addons\API\Rest_API_Emails_Controller;
 final class Bootstrap {
     use Admin;
     // instance container
@@ -99,9 +100,11 @@ final class Bootstrap {
 
     public function register_apis() {
         $settings_api = new Rest_API_Settings_Controller();
+        $email_api = new Rest_API_Emails_Controller();
         $stripe_api = new Rest_API_Stripe_Checkout_Controller();
         $webhooks_api = new Rest_API_Stripe_Webhooks_Controller();
         $settings_api->register_routes();
+        $email_api->register_routes();
         $webhooks_api->register_routes();
         $stripe_api->register_routes();
     }

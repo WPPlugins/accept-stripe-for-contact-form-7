@@ -20,7 +20,6 @@ class Base_Submission {
 
     public function __construct( $contact_form ) {
         $this->contact_form = $contact_form;
-        add_action( 'init', [$this, 'start_session'], 1 );
     }
 
     protected function get_contact_form() {
@@ -46,12 +45,6 @@ class Base_Submission {
 
     public function set_supported_payment_methods( $payment_methods ) {
         $this->supported_payment_methods = $payment_methods;
-    }
-
-    function start_session() {
-        if ( !session_id() && !headers_sent() ) {
-            session_start();
-        }
     }
 
     protected function get_current_url() {
@@ -108,29 +101,73 @@ class Base_Submission {
         return array_merge( $contact_form_seting, $processed_fields );
     }
 
-    protected function trim_metadata( $metadata ) {
-        $index = 0;
-        foreach ( $metadata as $key => $value ) {
-            if ( $index > 50 ) {
-                unset($metadata[$key]);
-                continue;
-            }
-            $index++;
-            $new_value = $value;
-            if ( is_array( $value ) && count( $value ) > 0 ) {
-                $new_value = $value[0];
-                $metadata[$key] = $new_value;
-            }
-            if ( strlen( $new_value ) >= 500 ) {
-                $metadata[$key] = substr( $new_value, 0, 500 );
-            }
-            if ( strlen( $key ) >= 40 ) {
-                unset($metadata[$key]);
-                $newkey = substr( $key, 0, 40 );
-                $metadata[$newkey] = $new_value;
+    protected function get_form_metadata( $contact_form_data ) {
+        // Get required fields
+        $required_fields = $this->get_required_fields();
+        // Build final data array
+        $reduced_form_data = $this->build_form_data( $contact_form_data, $required_fields );
+        return $reduced_form_data;
+    }
+
+    protected function get_required_fields() {
+        $required_fields = [];
+        $form_tags = wpcf7_scan_form_tags();
+        foreach ( $form_tags as $tag ) {
+            if ( $tag->is_required() && !empty( $tag->name ) ) {
+                $required_fields[] = $tag->name;
             }
         }
-        return $metadata;
+        return $required_fields;
+    }
+
+    protected function build_form_data( $contact_form_data, $required_fields ) {
+        $reduced_form_data = [];
+        // Define internal helper functions as closures
+        $process_string_value = function ( $value ) {
+            if ( !is_string( $value ) ) {
+                return $value;
+            }
+            return ( strlen( $value ) > 500 ? substr( $value, 0, 500 ) : $value );
+        };
+        $process_field_value = function ( $value ) use($process_string_value) {
+            if ( is_array( $value ) && !empty( $value ) ) {
+                return $process_string_value( $value[0] );
+            } elseif ( is_string( $value ) && $value !== '' ) {
+                return $process_string_value( $value );
+            }
+            return null;
+        };
+        $should_skip_field = function ( $field_name ) use($reduced_form_data) {
+            return isset( $reduced_form_data[$field_name] ) || count( $reduced_form_data ) >= 50;
+        };
+        // Process required fields first
+        foreach ( $required_fields as $field_name ) {
+            if ( isset( $contact_form_data[$field_name] ) ) {
+                $processed_value = $process_field_value( $contact_form_data[$field_name] );
+                if ( $processed_value !== null ) {
+                    $reduced_form_data[$field_name] = $processed_value;
+                }
+            }
+        }
+        // Process remaining fields until limit
+        foreach ( $contact_form_data as $field_name => $value ) {
+            if ( $should_skip_field( $field_name ) ) {
+                continue;
+            }
+            $processed_value = $process_field_value( $value );
+            if ( $processed_value !== null ) {
+                if ( count( $reduced_form_data ) > 48 ) {
+                    break;
+                }
+                $reduced_form_data[$field_name] = $processed_value;
+            }
+        }
+        $reduced_form_data['referer'] = $this->get_site_domain();
+        return $reduced_form_data;
+    }
+
+    protected function get_site_domain() {
+        return parse_url( get_site_url(), PHP_URL_HOST );
     }
 
     public function store_post_data( $key ) {
@@ -147,19 +184,16 @@ class Base_Submission {
         return true;
     }
 
-    static function store_post_data_by_session( $expiration = 3600 ) {
-        $session_id = session_id();
-        set_transient( self::$session_prefix . $session_id, $_POST, $expiration );
+    static function store_post_data_by_session() {
+        $_SESSION[self::$session_prefix] = $_POST;
     }
 
     static function get_post_data_by_session() {
-        $session_id = session_id();
-        return get_transient( self::$session_prefix . $session_id );
+        return $_SESSION[self::$session_prefix];
     }
 
     static function clear_session_transient() {
-        $session_id = session_id();
-        delete_transient( self::$session_prefix . $session_id );
+        unset($_SESSION[self::$session_prefix]);
     }
 
 }

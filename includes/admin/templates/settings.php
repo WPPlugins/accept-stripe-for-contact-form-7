@@ -111,7 +111,7 @@ $currencies             = Utils::get_currencies_options();
 					<svg class="w-3 h-3 inline text-gray-800 dark:text-white" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 18 18">
 					<path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11v4.833A1.166 1.166 0 0 1 13.833 17H2.167A1.167 1.167 0 0 1 1 15.833V4.167A1.166 1.166 0 0 1 2.167 3h4.618m4.447-2H17v5.768M9.111 8.889l7.778-7.778" />
 					</svg>
-				</a> (if there isn't one already). This will enable you to receive notifications on the charge statuses.
+				</a> This will enable you to receive notifications on the charge statuses and is required to send CF7 email once the payment received.
 				</div>
 				<div class="p-1 mt-2 text-sm text-gray-800 rounded-lg bg-gray-50 dark:bg-gray-800 dark:text-gray-300" role="alert">
 				<div class="<?php echo $webhook_no_event ? 'text-gray-400' : ''; ?>">

@@ -3,13 +3,14 @@
 /**
  * Plugin Name: Accept Stripe Payment for Contact Form 7
  * Description: The easiest way to add STRIPE payment functionality to build your one-time and recurring payment form together with contact form 7 without creating an entire online store.
- * Version:     1.3.2
+ * Version:     1.4.0
  * Author:    	Payment Addons, support@payaddons.com 
  * Author URI:	https://payaddons.com
  * Text Domain: contact-form-7-stripe-addon
  * License:     GPLv2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Requires Plugins: contact-form-7 
+ * contact-form-7 tested up to: 6.0.3
  * 
   */
 
@@ -22,13 +23,14 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @since 1.0.0
  */
 define('CF7PA_PLUGIN_NAME', 'Stripe Payment for Contact from 7');
-define('CF7PA_PLUGIN_VERSION', '1.3.2');
+define('CF7PA_PLUGIN_VERSION', '1.4.0');
 define('CF7PA_PLUGIN_URL', 'https://payaddons.com/');
 define('CF7PA_PLUGIN_TEMPLATE_URL', 'https://api.payaddons.com/cf7');
 define('CF7PA_ADDONS_REST_API', 'cf7pa/v1/');
 define('CF7PA_ADDONS_FILE', __FILE__);
 define('CF7PA_ADDONS_BASENAME', plugin_basename(__FILE__));
 define('CF7PA_ADDONS_PATH', trailingslashit(plugin_dir_path(__FILE__)));
+define('CF7PA_ADDONS_EMAILS_TEMPLATE_PATH', CF7PA_ADDONS_PATH . '/includes/email/templates/');
 define('CF7PA_ADDONS_ASSET_PATH', CF7PA_ADDONS_PATH . '/assets/');
 define('CF7PA_ADDONS_URL', trailingslashit(plugins_url('/', __FILE__)));
 define('CF7PA_ADDONS_ASSET_URL', CF7PA_ADDONS_URL . '/assets/');
@@ -39,9 +41,7 @@ if ( ! function_exists( 'cf7pa_fs' ) ) {
 } else {
 	cf7pa_fs()->set_basename( false, __FILE__ );
 }
-if ( ! class_exists( '\Stripe\Stripe' ) ) {
-	require_once CF7PA_ADDONS_PATH . '/libs/stripe-php/init.php';
-}
+require_once CF7PA_ADDONS_PATH . '/vendor/autoload.php';
 require_once CF7PA_ADDONS_PATH . '/autoload.php';
 require_once CF7PA_ADDONS_PATH . '/bootstrap.php';
 require_once CF7PA_ADDONS_PATH . '/includes/functions.php';
