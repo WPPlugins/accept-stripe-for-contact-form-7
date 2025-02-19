@@ -70,7 +70,6 @@ final class Bootstrap {
         );
         // rest api
         add_action( 'rest_api_init', array($this, 'register_apis') );
-        $this->register_cf7_form_tags();
         // admin section
         if ( is_admin() ) {
             // Admin
@@ -90,12 +89,9 @@ final class Bootstrap {
     }
 
     public function add_plugin_action_link( $actions ) {
-        $mylinks = array('<a href="' . admin_url( 'admin.php?page=contact-form-7-pay-addons' ) . '">Settings</a>');
+        $mylinks = array('<a href="' . admin_url( 'admin.php?page=contact-form-7-pay-addons' ) . '">Settings</a>', '<a href="https://cf7-docs.payaddons.com" target="_blank">Documentation</a>');
         $actions = array_merge( $mylinks, $actions );
         return $actions;
-    }
-
-    protected function register_cf7_form_tags() {
     }
 
     public function register_apis() {
@@ -110,7 +106,12 @@ final class Bootstrap {
     }
 
     public function enqueue_scripts() {
-        wp_register_script( 'stripe-v3', 'https://js.stripe.com/v3/' );
+        wp_register_script(
+            'stripe',
+            'https://js.stripe.com/v3/',
+            [],
+            '3.0'
+        );
         wp_register_script(
             'cf7-pay-addons',
             CF7PA_ADDONS_ASSET_URL . 'frontend/js/pay-addons.js',
@@ -123,7 +124,7 @@ final class Bootstrap {
             [],
             CF7PA_PLUGIN_VERSION
         );
-        wp_enqueue_script( 'stripe-v3' );
+        wp_enqueue_script( 'stripe' );
         wp_enqueue_script( 'cf7-pay-addons' );
         wp_enqueue_style( 'cf7-pay-addons' );
         wp_localize_script( 'cf7-pay-addons', 'cf7paSettings', array(

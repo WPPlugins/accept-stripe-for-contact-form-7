@@ -88,25 +88,32 @@ class Base_Submission {
             if ( isset( $contact_form_seting[$field_type] ) ) {
                 $field_value = $contact_form_seting[$field_type];
                 $value = $field_value;
-                if ( preg_match( '/^\\[(.+)\\]$/', $field_value, $matches ) ) {
+                // Process the field value with mixed content
+                $value = preg_replace_callback( '/\\[([^\\]]+)\\]/', function ( $matches ) use($contact_form_data) {
                     $field_name = $matches[1];
-                    $value = ( isset( $contact_form_data[$field_name] ) ? $contact_form_data[$field_name] : '' );
-                    if ( is_array( $value ) && count( $value ) > 0 ) {
-                        $value = $value[0];
+                    $replacement = ( isset( $contact_form_data[$field_name] ) ? $contact_form_data[$field_name] : '' );
+                    // Handle array values
+                    if ( is_array( $replacement ) && count( $replacement ) > 0 ) {
+                        $replacement = $replacement[0];
                     }
-                }
+                    return $replacement;
+                }, $field_value );
                 $processed_fields[$field_type] = $value;
             }
         }
         return array_merge( $contact_form_seting, $processed_fields );
     }
 
-    protected function get_form_metadata( $contact_form_data ) {
-        // Get required fields
-        $required_fields = $this->get_required_fields();
-        // Build final data array
-        $reduced_form_data = $this->build_form_data( $contact_form_data, $required_fields );
-        return $reduced_form_data;
+    protected function get_form_metadata( $contact_form_data, $save_metadata = true ) {
+        $metadata = [];
+        if ( $save_metadata ) {
+            // Get required fields
+            $required_fields = $this->get_required_fields();
+            // Build final data array
+            $metadata = $this->build_form_data( $contact_form_data, $required_fields );
+        }
+        $metadata['referer'] = $this->get_site_domain();
+        return $metadata;
     }
 
     protected function get_required_fields() {
@@ -162,7 +169,6 @@ class Base_Submission {
                 $reduced_form_data[$field_name] = $processed_value;
             }
         }
-        $reduced_form_data['referer'] = $this->get_site_domain();
         return $reduced_form_data;
     }
 
@@ -171,6 +177,8 @@ class Base_Submission {
     }
 
     public function store_post_data( $key ) {
+        // store additional id.
+        $_POST['payment_id'] = $key;
         set_transient( $key, $_POST );
     }
 

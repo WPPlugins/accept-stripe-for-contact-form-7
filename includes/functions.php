@@ -91,3 +91,14 @@ add_action('init', function() {
 			session_start();
 	}
 });
+
+function cf7pa_handle_payment_id_tag($tag) {
+	if (!is_array($tag)) return '';
+	
+	return isset($_POST['payment_id']) ? $_POST['payment_id'] : '';
+}
+
+function cf7pa_register_custom_mail_tags() {
+	wpcf7_add_form_tag('payment_id', 'cf7pa_handle_payment_id_tag', array('name-attr' => true));
+}
+add_action('wpcf7_init', 'cf7pa_register_custom_mail_tags');

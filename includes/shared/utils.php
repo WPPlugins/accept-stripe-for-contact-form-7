@@ -6,8 +6,12 @@ class Utils {
 
 
 	public static function format_stripe_date( $seconds ) {
-		// return date('Y-m-d H:i:s', $seconds);
-		return date_i18n( 'F j, Y H:i:s', $seconds );
+		return date_i18n( get_option('date_format'), $seconds );
+	}
+
+	public static function format_stripe_time( $seconds ) {
+		$format = get_option('date_format') . ' ' . get_option('time_format');
+		return date_i18n( $format, $seconds );
 	}
 
 	public static function format_amount_with_symbol( $amount, $currency ) {

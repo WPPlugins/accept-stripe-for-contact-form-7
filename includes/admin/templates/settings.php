@@ -136,8 +136,9 @@ $currencies             = Utils::get_currencies_options();
 		</table>
 	</form>
 	</div>
-	<div class="flex justify-end">
-	<button name="btnSaveSettings" class="btn-save-setting cf7pa-button-primary" type="submit">Save changes</button>
+	<div class="flex justify-between items-center">
+		<a class="cf7pa-button-link" href="https://cf7-docs.payaddons.com/getting-started/configuration" target="_blank" rel="external noreferrer noopener">How to setup?</a>
+		<button name="btnSaveSettings" class="btn-save-setting cf7pa-button-primary" type="submit">Save changes</button>
 	</div>
 	<div id="alert"></div>
 </div>

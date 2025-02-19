@@ -1,3 +1,12 @@
+= 1.5.0 - 2025-02-18 =
+feat: add redirection receipt shortcode.
+feat: add save metadata option.
+feat: add mix type support for form field.
+feat: add payment_id mail tag.
+
+= 1.4.1 - 2025-02-09 =
+chore: update branding icons.
+
 = 1.4.0 - 2025-02-04 =
 feat: add email notifications.
 fix: skip spam.

@@ -79,7 +79,9 @@ class Form_Redirection_Submission extends Base_Submission
 	protected function collect_session_checkout_args($contact_form_data) {
 		$form_settings = $this->get_form_settings($contact_form_data);
 
-		$is_subscription = $this->is_subscription($form_settings);;
+		$is_subscription = $this->is_subscription($form_settings);
+
+		$save_metadata = isset($form_settings['save_metadata']) && $form_settings['save_metadata'] == 'yes';
 
 		$line_item = [
 			'quantity' => floatval($form_settings[
@@ -189,14 +191,14 @@ class Form_Redirection_Submission extends Base_Submission
 
 		$checkout_session['payment_intent_data'] = [];
 		$checkout_session['subscription_data'] = [];
-		$meta_obj = $this->get_form_metadata($contact_form_data);
-		if (!$is_subscription && !empty($meta_obj)) {
-			$checkout_session['payment_intent_data']['metadata'] = $meta_obj;
+		$metadata = $this->get_form_metadata($contact_form_data, $save_metadata);
+		if (!$is_subscription && !empty($metadata)) {
+			$checkout_session['payment_intent_data']['metadata'] = $metadata;
 		}
-		if ($is_subscription && !empty($meta_obj)) {
-			$checkout_session['subscription_data']['metadata'] = $meta_obj;
+		if ($is_subscription && !empty($metadata)) {
+			$checkout_session['subscription_data']['metadata'] = $metadata;
 		}
-		$checkout_session['metadata'] = $meta_obj;
+		$checkout_session['metadata'] = $metadata;
 
 		if($name) {
 			$description = Utils::format_stripe_desc($name, $desc);

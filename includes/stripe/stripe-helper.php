@@ -116,8 +116,12 @@ class Stripe_Helper {
 	}
 
 	public static function format_stripe_date( $seconds ) {
-		// return date('Y-m-d H:i:s', $seconds);
-		return date_i18n( 'F j, Y', $seconds );
+		return date_i18n( get_option('date_format'), $seconds );
+	}
+
+	public static function format_stripe_time( $seconds ) {
+		$format = get_option('date_format') . ' ' . get_option('time_format');
+		return date_i18n( $format, $seconds );
 	}
 
 	public static function format_amount_with_symbol( $amount, $currency ) {
@@ -128,27 +132,6 @@ class Stripe_Helper {
 		}
 		$symbol = Utils::get_currency_symbol( $currency );
 		return $symbol . $amount;
-	}
-
-	public static function get_receipt_placeholders_sample() {
-		$placeholder = array(
-			'date'                               => self::format_stripe_date( 1614418416 ),
-			'customer.email'                     => 'jenny@example.com',
-			'amount_currency'                    => '$20',
-			'payment_method'                     => 'card',
-			'payment_method.card.brand'          => 'visa',
-			'payment_method.card.last4'          => '3212',
-			'billing_detail.address.city'        => 'Allendale',
-			'billing_detail.address.country'     => 'US',
-			'billing_detail.address.line1'       => '3811  Kimberly Way',
-			'billing_detail.address.line2'       => '',
-			'billing_detail.address.postal_code' => '49401',
-			'billing_detail.address.state'       => 'MI',
-			'billing_detail.name'                => 'Jenny Rosen',
-			'billing_detail.email'               => 'jenny@example.com',
-			'billing_detail.phone'               => '619-419-9408',
-		);
-		return $placeholder;
 	}
 
 	public static function get_receipt_placeholders( $session ) {
@@ -167,17 +150,20 @@ class Stripe_Helper {
 		$placeholders['customer.name']  = $customer['name'];
 		$placeholders['customer.phone'] = $customer['phone'];
 
-		$placeholders['shipping_details.address.country']     = $shipping_detail['address']['country'];
-		$placeholders['shipping_details.address.state']       = $shipping_detail['address']['state'];
-		$placeholders['shipping_details.address.city']        = $shipping_detail['address']['city'];
-		$placeholders['shipping_details.address.line1']       = $shipping_detail['address']['line1'];
-		$placeholders['shipping_details.address.line2']       = $shipping_detail['address']['line2'];
-		$placeholders['shipping_details.address.postal_code'] = $shipping_detail['address']['postal_code'];
+		if(!empty($shipping_detail)) {
+			$placeholders['shipping_details.address.country']     = $shipping_detail['address']['country'];
+			$placeholders['shipping_details.address.state']       = $shipping_detail['address']['state'];
+			$placeholders['shipping_details.address.city']        = $shipping_detail['address']['city'];
+			$placeholders['shipping_details.address.line1']       = $shipping_detail['address']['line1'];
+			$placeholders['shipping_details.address.line2']       = $shipping_detail['address']['line2'];
+			$placeholders['shipping_details.address.postal_code'] = $shipping_detail['address']['postal_code'];
+		}
 
 		$placeholders['description']     = $payment_intent['description'];
 		$placeholders['amount']          = intval( $payment_intent['amount'] / 100 );
 		$placeholders['currency']        = $payment_intent['currency'];
-		$placeholders['created']         = self::format_stripe_date( $payment_intent['created'] );
+		$placeholders['format_date'] = Utils::format_stripe_date($payment_intent['created']);
+		$placeholders['format_time'] = Utils::format_stripe_time($payment_intent['created']);
 		$placeholders['amount_currency'] = self::format_amount_with_symbol( $payment_intent['amount'], $payment_intent['currency'] );
 
 		$placeholders['billing_detail.address.country']     = $billDetail['address']['country'];
@@ -190,11 +176,15 @@ class Stripe_Helper {
 		$placeholders['billing_detail.name']                = $billDetail['name'];
 		$placeholders['billing_detail.phone']               = $billDetail['phone'];
 
-		$placeholders['payment_method']            = $payment_intent['payment_method']['type'];
-		$placeholders['payment_method.card.brand'] = $payment_intent['payment_method']['card']['brand'];
-		$placeholders['payment_method.card.last4'] = $payment_intent['payment_method']['card']['last4'];
+		if(isset($payment_intent['payment_method'])) {
+			$placeholders['payment_method']            = $payment_intent['payment_method']['type'];
+			$placeholders['payment_method.card.brand'] = $payment_intent['payment_method']['card']['brand'];
+			$placeholders['payment_method.card.last4'] = $payment_intent['payment_method']['card']['last4'];
+		}
 
-		$placeholders['receipt.url'] = $payment_intent['latest_charge']['receipt_url'];
+		if(isset($payment_intent['latest_charge'])) {
+			$placeholders['receipt.url'] = $payment_intent['latest_charge']['receipt_url'];
+		}
 
 		return $placeholders;
 	}

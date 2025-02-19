@@ -51,7 +51,7 @@ class Rest_API_Stripe_Webhooks_Controller extends \WP_REST_Controller {
             $object = $event['data']['object'];
             if ( !$this->is_event_from_current_site( $object ) ) {
                 $type = 'unknown';
-                Logger::error( 'unknown site event', $event );
+                Logger::error( 'unknown site event id:' . $object['id'] );
             }
             switch ( $type ) {
                 case 'checkout.session.completed':
@@ -119,6 +119,8 @@ class Rest_API_Stripe_Webhooks_Controller extends \WP_REST_Controller {
         $placeholders['amount'] = intval( $payment_intent['amount'] / 100 );
         $placeholders['currency'] = $payment_intent['currency'];
         $placeholders['created'] = Utils::format_stripe_date( $payment_intent['created'] );
+        $placeholders['format_date'] = Utils::format_stripe_date( $payment_intent['created'] );
+        $placeholders['format_time'] = Utils::format_stripe_time( $payment_intent['created'] );
         $placeholders['amount_currency'] = Utils::format_amount_with_symbol( $payment_intent['amount'], $payment_intent['currency'] );
         if ( !empty( $payment_intent['metadata'] ) ) {
             self::append_metadata_placeholder( $payment_intent, $placeholders );

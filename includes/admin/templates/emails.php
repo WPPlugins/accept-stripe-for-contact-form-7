@@ -76,7 +76,8 @@ $webhook_no_event = Stripe_Webhook_State::is_no_event_received();
       </div>
     </div>
   </div>
-  <div class="flex justify-end">
+  <div class="flex justify-between items-center">
+    <a class="cf7pa-button-link" href="https://cf7-docs.payaddons.com/basics/email-notification-pro" target="_blank" rel="external noreferrer noopener">How to customize email?</a>
     <button type="button" class="btn-save-email-setting cf7pa-button-primary">Save changes</button>
   </div>
   <div id="alert"></div>

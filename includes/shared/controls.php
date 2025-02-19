@@ -15,6 +15,13 @@ class Controls {
 		$pages_options += Utils::get_pages_options();
 
     return [
+      'save_metadata' => [
+        'type' => 'checkbox',
+        'label' => 'Save as metadata',
+        'value' => $settings['save_metadata'],
+        'desc_tip' => true,
+        'description' => 'Store form data directly within Stripe metadata, with a limit of up to 50 fields.'
+      ],
       'payment_method_types' => [
         'type' => 'multiselect',
         'label' => 'Payment Methods',
@@ -149,13 +156,13 @@ class Controls {
         'type' => 'text',
         'label' => esc_html__('Product Name Field', 'contact-form-7-stripe-addon'),
         'value' => $settings['onetime_product_name_field'],
-        'description' => __('a fixed value or a form field such as [product-name]', 'contact-form-7-stripe-addon'),
+        'description' => __('a fixed value or including a form field such as [product-name]', 'contact-form-7-stripe-addon'),
       ],
       'onetime_product_desc_field' => [
         'type' => 'text',
         'label' => esc_html__('Product Description Field', 'contact-form-7-stripe-addon'),
         'value' => $settings['onetime_product_desc_field'],
-        'description' => __('a fixed value or a form field such as [product-desc]', 'contact-form-7-stripe-addon'),
+        'description' => __('a fixed value or including a form field such as [product-desc]', 'contact-form-7-stripe-addon'),
       ],
     ];
   }
