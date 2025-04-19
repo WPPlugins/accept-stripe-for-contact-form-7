@@ -57,7 +57,10 @@ class Rest_API_Stripe_Webhooks_Controller extends \WP_REST_Controller {
                 case 'checkout.session.completed':
                 case 'checkout.session.async_payment_succeeded':
                 case 'checkout.session.async_payment_failed':
-                    $this->trigger_contact_form_7_submit( $object['id'] );
+                    $this->trigger_contact_form_7_submit( $object['id'], [
+                        'payment_intent_id'   => $object['payment_intent'],
+                        'session_checkout_id' => $object['id'],
+                    ] );
                     break;
                 case 'charge.succeeded':
                     break;
@@ -116,8 +119,8 @@ class Rest_API_Stripe_Webhooks_Controller extends \WP_REST_Controller {
         }
         $placeholders['payment_intent_id'] = $payment_intent['id'];
         $placeholders['description'] = $payment_intent['description'];
-        $placeholders['amount'] = intval( $payment_intent['amount'] / 100 );
         $placeholders['currency'] = $payment_intent['currency'];
+        $placeholders['amount'] = Utils::format_stripe_amount( $payment_intent['amount'] );
         $placeholders['created'] = Utils::format_stripe_date( $payment_intent['created'] );
         $placeholders['format_date'] = Utils::format_stripe_date( $payment_intent['created'] );
         $placeholders['format_time'] = Utils::format_stripe_time( $payment_intent['created'] );
@@ -185,7 +188,7 @@ class Rest_API_Stripe_Webhooks_Controller extends \WP_REST_Controller {
         return in_array( $payment_method, $redirection_prone );
     }
 
-    public function trigger_contact_form_7_submit( $key ) {
+    public function trigger_contact_form_7_submit( $key, $extra_data = [] ) {
         $form_data = get_transient( $key );
         if ( $form_data ) {
             // Remove the transient to prevent multiple submissions
@@ -193,6 +196,12 @@ class Rest_API_Stripe_Webhooks_Controller extends \WP_REST_Controller {
             // Restore POST data
             // Set up the original AJAX action
             $_POST = $form_data;
+            if ( isset( $extra_data['payment_intent_id'] ) && $extra_data['payment_intent_id'] ) {
+                $_POST['_cf7pa_payment_intent_id'] = $extra_data['payment_intent_id'];
+            }
+            if ( isset( $extra_data['session_checkout_id'] ) && $extra_data['session_checkout_id'] ) {
+                $_POST['_cf7pa_session_checkout_id'] = $extra_data['session_checkout_id'];
+            }
             $form_id = $form_data['_wpcf7'];
             // wpcf7_skip_spam_check
             $skip_spam_filter = function ( $skip, $submission ) {

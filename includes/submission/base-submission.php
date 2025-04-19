@@ -177,8 +177,6 @@ class Base_Submission {
     }
 
     public function store_post_data( $key ) {
-        // store additional id.
-        $_POST['payment_id'] = $key;
         set_transient( $key, $_POST );
     }
 

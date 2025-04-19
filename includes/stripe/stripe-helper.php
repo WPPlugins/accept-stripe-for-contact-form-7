@@ -115,25 +115,6 @@ class Stripe_Helper {
 		return $statement_descriptor;
 	}
 
-	public static function format_stripe_date( $seconds ) {
-		return date_i18n( get_option('date_format'), $seconds );
-	}
-
-	public static function format_stripe_time( $seconds ) {
-		$format = get_option('date_format') . ' ' . get_option('time_format');
-		return date_i18n( $format, $seconds );
-	}
-
-	public static function format_amount_with_symbol( $amount, $currency ) {
-		$amount = intval( $amount ) / 100;
-		if ( class_exists( 'NumberFormatter' ) ) {
-			$formatter = new \NumberFormatter( get_locale(), \NumberFormatter::CURRENCY );
-			return $formatter->formatCurrency( $amount, $currency );
-		}
-		$symbol = Utils::get_currency_symbol( $currency );
-		return $symbol . $amount;
-	}
-
 	public static function get_receipt_placeholders( $session ) {
 		$customer        = $session['customer_details'];
 		$payment_intent  = $session['payment_intent'];
@@ -160,11 +141,11 @@ class Stripe_Helper {
 		}
 
 		$placeholders['description']     = $payment_intent['description'];
-		$placeholders['amount']          = intval( $payment_intent['amount'] / 100 );
 		$placeholders['currency']        = $payment_intent['currency'];
+		$placeholders['amount']          = Utils::format_stripe_amount($payment_intent['amount']);
 		$placeholders['format_date'] = Utils::format_stripe_date($payment_intent['created']);
 		$placeholders['format_time'] = Utils::format_stripe_time($payment_intent['created']);
-		$placeholders['amount_currency'] = self::format_amount_with_symbol( $payment_intent['amount'], $payment_intent['currency'] );
+		$placeholders['amount_currency'] = Utils::format_amount_with_symbol( $payment_intent['amount'], $payment_intent['currency'] );
 
 		$placeholders['billing_detail.address.country']     = $billDetail['address']['country'];
 		$placeholders['billing_detail.address.state']       = $billDetail['address']['state'];
@@ -191,11 +172,11 @@ class Stripe_Helper {
 
 	public static function format_price( $price ) {
 		if ( $price['recurring'] ) {
-			$recurring_amount   = self::format_amount_with_symbol( $price['unit_amount'], $price['currency'] );
+			$recurring_amount   = Utils::format_amount_with_symbol( $price['unit_amount'], $price['currency'] );
 			$recurring_interval = $price['recurring']['interval_count'] == 1 ? $price['recurring']['interval'] : $price['recurring']['interval_count'] . ' ' . $price['recurring']['interval'];
 			return $recurring_amount . '/' . $recurring_interval;
 		}
-		return self::format_amount_with_symbol( $price['unit_amount'], $price['currency'] );
+		return Utils::format_amount_with_symbol( $price['unit_amount'], $price['currency'] );
 	}
 
 	public static function get_price_item_list() {

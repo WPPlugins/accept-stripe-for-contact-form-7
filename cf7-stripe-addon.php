@@ -3,14 +3,14 @@
 /**
  * Plugin Name: Contact Form 7 Stripe Integration Addon
  * Description: The easiest way to add STRIPE payment functionality to build your one-time and recurring payment form together with contact form 7 without creating an entire online store.
- * Version:     1.5.0
+ * Version:     1.5.3
  * Author:    	Payment Addons, support@payaddons.com 
  * Author URI:	https://payaddons.com
  * Text Domain: contact-form-7-stripe-addon
  * License:     GPLv2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Requires Plugins: contact-form-7 
- * contact-form-7 tested up to: 6.0.3
+ * contact-form-7 tested up to: 6.0.6
  * 
   */
 
@@ -23,7 +23,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @since 1.0.0
  */
 define('CF7PA_PLUGIN_NAME', 'Stripe Payment for Contact from 7');
-define('CF7PA_PLUGIN_VERSION', '1.5.0');
+define('CF7PA_PLUGIN_VERSION', '1.5.3');
 define('CF7PA_PLUGIN_URL', 'https://payaddons.com/');
 define('CF7PA_PLUGIN_TEMPLATE_URL', 'https://api.payaddons.com/cf7');
 define('CF7PA_ADDONS_REST_API', 'cf7pa/v1/');

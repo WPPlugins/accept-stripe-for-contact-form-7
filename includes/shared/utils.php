@@ -4,24 +4,41 @@ namespace CF7PA_Pay_Addons\Shared;
 
 class Utils {
 
+	public static function format_stripe_amount( $amount ) {
+		return number_format($amount / 100, 2, '.', '');
+	}
 
 	public static function format_stripe_date( $seconds ) {
-		return date_i18n( get_option('date_format'), $seconds );
+    // Convert seconds to GMT datetime string
+    $dt_gmt = date('Y-m-d H:i:s', $seconds);
+
+    // Convert from GMT to local time zone based on WP settings
+    $dt = get_date_from_gmt($dt_gmt, 'Y-m-d H:i:s');
+
+    // Format according to WordPress date settings
+    return date_i18n(get_option('date_format'), strtotime($dt));
 	}
 
 	public static function format_stripe_time( $seconds ) {
-		$format = get_option('date_format') . ' ' . get_option('time_format');
-		return date_i18n( $format, $seconds );
+    // Convert seconds to GMT datetime string
+    $dt_gmt = date('Y-m-d H:i:s', $seconds);
+    
+    // Convert from GMT to local time zone based on WP settings
+    $dt = get_date_from_gmt($dt_gmt, 'Y-m-d H:i:s');
+    
+    // Format according to WordPress date and time settings
+    $format = get_option('date_format') . ' ' . get_option('time_format');
+    return date_i18n($format, strtotime($dt));
 	}
 
 	public static function format_amount_with_symbol( $amount, $currency ) {
-		$amount = intval( $amount ) / 100;
 		if ( class_exists( 'NumberFormatter' ) ) {
+			$amount_in_dollars = $amount / 100;
 			$formatter = new \NumberFormatter( get_locale(), \NumberFormatter::CURRENCY );
-			return $formatter->formatCurrency( $amount, $currency );
+			return $formatter->formatCurrency( $amount_in_dollars, $currency );
 		}
 		$symbol = self::get_currency_symbol( $currency );
-		return $symbol . $amount;
+		return $symbol . self::format_stripe_amount($amount);
 	}
 
 	/**

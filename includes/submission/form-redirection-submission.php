@@ -188,7 +188,8 @@ class Form_Redirection_Submission extends Base_Submission
 				'allowed_countries' => $form_settings['shipping_address_collection']
 			];	
 		}
-
+		
+		$checkout_session['customer_creation'] = 'always';
 		$checkout_session['payment_intent_data'] = [];
 		$checkout_session['subscription_data'] = [];
 		$metadata = $this->get_form_metadata($contact_form_data, $save_metadata);

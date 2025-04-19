@@ -22,6 +22,11 @@ $is_premium = cf7pa_fs()->can_use_premium_code__premium_only();
 				</a>
 			</li>
 		</ul>
+    <?php if (!cf7pa_fs()->can_use_premium_code()) { ?>
+      <div class="inline-flex items-center">
+        <a class="cf7pa-button-link" href="<?php echo cf7pa_fs()->get_trial_url(); ?>" rel="external noreferrer noopener">Start free trial</a>
+      </div>
+    <?php } ?>
 	</header>
 
 	<div class="cf7pa-tabs">

@@ -64,10 +64,12 @@ function cf7pa_hidden_field($hidden_fields)
 	$checkout_settings = cf7pa_get_form_setting('cf7pa_checkout_form_setting');
 	$redirect_settings = cf7pa_get_form_setting('cf7pa_checkout_redirect_setting');
 	if (!empty($checkout_settings) && $checkout_settings['enable'] === 'yes') {
+		$hidden_fields['_cf7pa_payment_intent_id'] = '';
 		$hidden_fields['_cf7pa_form_checkout'] = true;
 		$hidden_fields['_cf7pa_version'] = CF7PA_PLUGIN_VERSION;
 	}
 	if (!empty($redirect_settings) && $redirect_settings['enable'] === 'yes') {
+		$hidden_fields['_cf7pa_session_checkout_id'] = '';
 		$hidden_fields['_cf7pa_form_redirect'] = true;
 		$hidden_fields['_cf7pa_version'] = CF7PA_PLUGIN_VERSION;
 	}
@@ -88,17 +90,23 @@ add_filter('wpcf7_skip_spam_check', 'cf7pa_skip_spam_filter', 10, 2);
 // Start session if not already started
 add_action('init', function() {
 	if (!session_id()) {
-			session_start();
+			// session_start(); // site health fix
 	}
 });
 
-function cf7pa_handle_payment_id_tag($tag) {
-	if (!is_array($tag)) return '';
-	
-	return isset($_POST['payment_id']) ? $_POST['payment_id'] : '';
-}
+function cf7pa_add_custom_mail_tags($output, $name, $html, $mail_tag) {
+    if ($name === 'payment_intent_id') {
+        return isset($_POST['_cf7pa_payment_intent_id']) 
+            ? $_POST['_cf7pa_payment_intent_id'] 
+            : '';
+    }
 
-function cf7pa_register_custom_mail_tags() {
-	wpcf7_add_form_tag('payment_id', 'cf7pa_handle_payment_id_tag', array('name-attr' => true));
+    if ($name === 'session_checkout_id') {
+        return isset($_POST['_cf7pa_session_checkout_id']) 
+            ? $_POST['_cf7pa_session_checkout_id'] 
+            : '';
+    }
+
+    return $output;
 }
-add_action('wpcf7_init', 'cf7pa_register_custom_mail_tags');
+add_filter('wpcf7_special_mail_tags', 'cf7pa_add_custom_mail_tags', 10, 4);

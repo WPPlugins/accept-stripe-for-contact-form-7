@@ -2,9 +2,9 @@
 Contributors: payaddons
 Tags: contact form 7, form, stripe, credit card, google pay
 Requires at least: 4.9
-Tested up to: 6.7.1
+Tested up to: 6.8
 Requires PHP: 5.6
-Stable tag: 1.5.0
+Stable tag: 1.5.3
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -90,6 +90,13 @@ No, this plugin is using WP REST API. So please make sure it is opening or just 
 4. stripe payment element 
 
 == Changelog ==
+
+= 1.5.0 =
+feat: add redirection receipt shortcode.
+feat: add save metadata option.
+feat: add mix type support for form field.
+feat: add payment_id mail tag.
+
 = 1.4.0 =
 feat: add email notifications.
 
