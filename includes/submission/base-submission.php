@@ -173,7 +173,7 @@ class Base_Submission {
     }
 
     protected function get_site_domain() {
-        return parse_url( get_site_url(), PHP_URL_HOST );
+        return wp_parse_url( get_site_url(), PHP_URL_HOST );
     }
 
     public function store_post_data( $key ) {

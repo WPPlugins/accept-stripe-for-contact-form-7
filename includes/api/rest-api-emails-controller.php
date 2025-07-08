@@ -114,7 +114,7 @@ class Rest_API_Emails_Controller extends \WP_REST_Controller
       return new WP_REST_Response($email);
     }
     Logger::error('get email failed', $emailId);
-    return new WP_Error('rest_parameter', __('get email failed.'), array('status' => 400));;
+    return new WP_Error('rest_parameter', __('get email failed.', 'accept-stripe-for-contact-form-7'), array('status' => 400));;
   }
 
   public function update_email_by_id($request)
@@ -122,7 +122,7 @@ class Rest_API_Emails_Controller extends \WP_REST_Controller
     if ( ! current_user_can( 'edit_themes' ) && Mailer::is_custom_template_enabled()) {
       $error = 'You don&#8217;t have permission to do this.';
       Logger::error('update email setting failed', $error);
-      return new WP_Error('rest_parameter', __($error), array('status' => 403));;
+      return new WP_Error('rest_parameter', 'update email setting failed', array('status' => 403));;
     }
     $emailId = sanitize_text_field($request['id']);
     $postData = sanitize_post($request->get_params());
@@ -130,7 +130,7 @@ class Rest_API_Emails_Controller extends \WP_REST_Controller
       return new WP_REST_Response([]);
     }
     
-    return new WP_Error('rest_parameter', __('update email failed.'), array('status' => 400));;
+    return new WP_Error('rest_parameter', __('update email failed.', 'accept-stripe-for-contact-form-7'), array('status' => 400));;
   }
 
   public function get_email_setting($request)
@@ -144,7 +144,7 @@ class Rest_API_Emails_Controller extends \WP_REST_Controller
     if (
       !isset($request['fromName']) || !isset($request['fromEmail'])
     ) {
-      return new WP_Error('rest_parameter', __('parameter missing.'), array('status' => 400));
+      return new WP_Error('rest_parameter', __('parameter missing.', 'accept-stripe-for-contact-form-7'), array('status' => 400));
     }
 
 

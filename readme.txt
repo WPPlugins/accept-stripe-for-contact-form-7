@@ -1,10 +1,10 @@
-=== Contact Form 7 Stripe Integration Addon ===
+=== Payment Addons For Contact Form 7 With Stripe ===
 Contributors: payaddons
 Tags: contact form 7, form, stripe, credit card, google pay
 Requires at least: 4.9
 Tested up to: 6.8
-Requires PHP: 5.6
-Stable tag: 1.5.3
+Requires PHP: 7.0
+Stable tag: 1.5.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -63,6 +63,17 @@ We currently offer notifications for three event types, You can design your emai
 * Payment Succeeded
 * Payment Failed
 * Customer Invoice
+
+== External services ==
+This plugin connects to external services to provide payment processing and template functionality.
+
+**Stripe Payment Processing**
+The plugin connects to Stripe's API (https://api.stripe.com/v1/) to process payments and manage transactions. - JavaScript library: https://js.stripe.com/v3/. Service provider: Stripe, Inc.
+
+**PayAddons Template Service**
+The plugin connects to PayAddons API (https://api.payaddons.com/elementor) to obtain Elementor widget templates for enhanced payment form designs. Service provider: PayAddons
+
+No personal data is transmitted to these services without user consent during payment processing or template requests.
 
 == Frequently Asked Questions ==
 

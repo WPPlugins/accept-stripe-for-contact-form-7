@@ -85,7 +85,7 @@ abstract class Settings_API {
 		ob_start();
 ?>
 		<div class="flex items-center justify-between">
-			<label for="<?php echo esc_attr($field_key); ?>" class="mr-4"><?php echo wp_kses_post($data['label']); ?> <?php echo $this->get_tooltip_html($data); // WPCS: XSS ok. 
+			<label for="<?php echo esc_attr($field_key); ?>" class="mr-4"><?php echo wp_kses_post($data['label']); ?> <?php echo wp_kses_post($this->get_tooltip_html($data)); // WPCS: XSS ok. 
 																																																										?></label>
 			<input
 				type="checkbox"
@@ -93,7 +93,7 @@ abstract class Settings_API {
 				name="<?php echo esc_attr($field_key); ?>"
 				value="yes" <?php checked($data['value'], 'yes'); ?>
 				class="form-checkbox h-5 w-5 text-blue-600"
-				<?php echo $this->get_custom_attribute_html($data); // WPCS: XSS ok. 
+				<?php echo wp_kses_post($this->get_custom_attribute_html($data)); // WPCS: XSS ok. 
 				?>>
 		</div>
 	<?php
@@ -117,13 +117,13 @@ abstract class Settings_API {
 		<div>
 			<label for="<?php echo esc_attr($field_key); ?>" class="block mb-2">
 				<?php echo wp_kses_post($data['label']); ?>
-				<?php echo $this->get_tooltip_html($data); ?>
+				<?php echo wp_kses_post($this->get_tooltip_html($data)); ?>
 			</label>
 			<input type="text" id="<?php echo esc_attr($field_key); ?>"
 				name="<?php echo esc_attr($field_key); ?>"
 				value="<?php echo esc_attr($data['value']); ?>"
 				placeholder="<?php echo esc_attr($data['placeholder']); ?>"
-				<?php echo $this->get_custom_attribute_html($data); // WPCS: XSS ok. 
+				<?php echo wp_kses_post($this->get_custom_attribute_html($data)); // WPCS: XSS ok. 
 				?>
 				class="form-input mt-1 block w-full">
 			<span class="text-sm text-gray-500 mt-1"><?php echo wp_kses_post($data['description']); ?></span>
@@ -148,7 +148,7 @@ abstract class Settings_API {
 		<div>
 			<label for="<?php echo esc_attr($field_key); ?>" class="block mb-2">
 				<?php echo wp_kses_post($data['label']); ?>
-				<?php echo $this->get_tooltip_html($data); ?>
+				<?php echo wp_kses_post($this->get_tooltip_html($data)); ?>
 			</label>
 			<select id="<?php echo esc_attr($field_key); ?>"
 				name="<?php echo esc_attr($field_key); ?>"
@@ -182,7 +182,7 @@ abstract class Settings_API {
 		<div>
 			<label for="<?php echo esc_attr($field_key); ?>" class="block mb-2">
 				<?php echo wp_kses_post($data['label']); ?>
-				<?php echo $this->get_tooltip_html($data); ?>
+				<?php echo wp_kses_post($this->get_tooltip_html($data)); ?>
 			</label>
 			<select id="<?php echo esc_attr($field_key); ?>"
 				name="<?php echo esc_attr($field_key); ?>[]"
@@ -201,12 +201,12 @@ abstract class Settings_API {
 
 	public function render_form_fields($fields)
 	{
-		$is_premium = cf7pa_fs()->can_use_premium_code__premium_only();
+		$is_premium = false; // cf7pa_fs()->can_use_premium_code__premium_only();
 		foreach ($fields as $key => $field) {
 			$method = 'generate_' . $field['type'] . '_field';
 			$allow = empty($field['premium']) || $is_premium;
 			if (method_exists($this, $method) && $allow) {
-				echo $this->$method($key, $field);
+				echo wp_kses_post($this->$method($key, wp_kses_post($field)));
 			}
 		}
 	}

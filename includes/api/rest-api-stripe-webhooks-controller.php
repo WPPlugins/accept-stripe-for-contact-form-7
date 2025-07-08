@@ -85,7 +85,7 @@ class Rest_API_Stripe_Webhooks_Controller extends \WP_REST_Controller {
             http_response_code( 200 );
         } catch ( \Exception $e ) {
             Logger::error( 'Exception detail:', wp_json_encode( $e ) );
-            return new \WP_Error('stripe_error', __( $e->getMessage() ), array(
+            return new \WP_Error('stripe_error', 'Exception', array(
                 'status' => 400,
             ));
         }
@@ -245,7 +245,7 @@ class Rest_API_Stripe_Webhooks_Controller extends \WP_REST_Controller {
     }
 
     protected function get_site_domain() {
-        return parse_url( get_site_url(), PHP_URL_HOST );
+        return wp_parse_url( get_site_url(), PHP_URL_HOST );
     }
 
 }

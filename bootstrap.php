@@ -51,14 +51,14 @@ final class Bootstrap {
      * @access public
      */
     public function admin_notice_missing_main_plugin() {
-        $message = sprintf( 
-            /* translators: 1: Plugin name 2: Elementor */
-            esc_html__( '"%1$s" requires "%2$s" to be installed and activated.', 'cf7-pay-addons' ),
-            '<strong>' . CF7PA_PLUGIN_NAME . '</strong>',
-            '<strong>' . esc_html__( 'Contact Form 7', 'cf7-pay-addons' ) . '</strong>'
-         );
-        // printf( '<div class="notice notice-warning is-dismissible"><p>%1$s</p></div>', $message );
-        printf( esc_html__( $message ) );
+        // $message = sprintf( 
+        //     /* translators: 1: Plugin name 2: Elementor */
+        //     esc_html__( '"%1$s" requires "%2$s" to be installed and activated.', 'accept-stripe-for-contact-form-7' ),
+        //     '<strong>' . CF7PA_PLUGIN_NAME . '</strong>',
+        //     '<strong>' . esc_html__( 'Contact Form 7', 'accept-stripe-for-contact-form-7' ) . '</strong>'
+        //  );
+        // // printf( '<div class="notice notice-warning is-dismissible"><p>%1$s</p></div>', $message );
+        // printf( esc_html__( $message ) );
     }
 
     protected function register_hooks() {

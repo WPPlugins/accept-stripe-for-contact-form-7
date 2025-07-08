@@ -107,7 +107,7 @@ class Stripe_API {
 				)
 			);
 
-			throw new Exception( esc_html__( 'There was a problem connecting to the Stripe API endpoint.', 'contact-form-7-stripe-addon' ) );
+			throw new Exception( esc_html__( 'There was a problem connecting to the Stripe API endpoint.', 'accept-stripe-for-contact-form-7' ) );
 		}
 
 		if ( $with_headers ) {
@@ -141,7 +141,7 @@ class Stripe_API {
 
 		if ( is_wp_error( $response ) || empty( $response['body'] ) ) {
 			Stripe_Logger::log( 'Error Response: ' . print_r( $response, true ) );
-			return new \WP_Error( 'stripe_error', esc_html__( 'There was a problem connecting to the Stripe API endpoint.', 'contact-form-7-stripe-addon' ) );
+			return new \WP_Error( 'stripe_error', esc_html__( 'There was a problem connecting to the Stripe API endpoint.', 'accept-stripe-for-contact-form-7' ) );
 		}
 
 		return json_decode( $response['body'] );

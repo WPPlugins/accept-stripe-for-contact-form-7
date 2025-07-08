@@ -6,5 +6,6 @@ namespace Stripe\Util;
 
 class ApiVersion
 {
-    const CURRENT = '2025-01-27.acacia';
+    const CURRENT = '2025-06-30.basil';
+    const CURRENT_MAJOR = 'basil';
 }

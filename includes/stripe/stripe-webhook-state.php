@@ -136,34 +136,34 @@ class Stripe_Webhook_State {
 		$last_error = get_option( $option, false );
 
 		if ( self::VALIDATION_SUCCEEDED == $last_error ) {
-			return( __( 'No error', 'elementor-pay-addons' ) );
+			return( __( 'No error', 'accept-stripe-for-contact-form-7' ) );
 		}
 
 		if ( self::VALIDATION_FAILED_EMPTY_HEADERS == $last_error ) {
-			return( __( 'The webhook was missing expected headers', 'elementor-pay-addons' ) );
+			return( __( 'The webhook was missing expected headers', 'accept-stripe-for-contact-form-7' ) );
 		}
 
 		if ( self::VALIDATION_FAILED_EMPTY_BODY == $last_error ) {
-			return( __( 'The webhook was missing expected body', 'elementor-pay-addons' ) );
+			return( __( 'The webhook was missing expected body', 'accept-stripe-for-contact-form-7' ) );
 		}
 
 		if ( self::VALIDATION_FAILED_USER_AGENT_INVALID == $last_error ) {
-			return( __( 'The webhook received did not come from Stripe', 'elementor-pay-addons' ) );
+			return( __( 'The webhook received did not come from Stripe', 'accept-stripe-for-contact-form-7' ) );
 		}
 
 		if ( self::VALIDATION_FAILED_SIGNATURE_INVALID == $last_error ) {
-			return( __( 'The webhook signature was missing or was incorrectly formatted', 'elementor-pay-addons' ) );
+			return( __( 'The webhook signature was missing or was incorrectly formatted', 'accept-stripe-for-contact-form-7' ) );
 		}
 
 		if ( self::VALIDATION_FAILED_TIMESTAMP_MISMATCH == $last_error ) {
-			return( __( 'The timestamp in the webhook differed more than five minutes from the site time', 'elementor-pay-addons' ) );
+			return( __( 'The timestamp in the webhook differed more than five minutes from the site time', 'accept-stripe-for-contact-form-7' ) );
 		}
 
 		if ( self::VALIDATION_FAILED_SIGNATURE_MISMATCH == $last_error ) {
-			return( __( 'The webhook was not signed with the expected signing secret', 'elementor-pay-addons' ) );
+			return( __( 'The webhook was not signed with the expected signing secret', 'accept-stripe-for-contact-form-7' ) );
 		}
 
-		return( __( 'Unknown error.', 'elementor-pay-addons' ) );
+		return( __( 'Unknown error.', 'accept-stripe-for-contact-form-7' ) );
 	}
 
 	/**
@@ -186,9 +186,9 @@ class Stripe_Webhook_State {
 			$message = sprintf(
 				$test_mode ?
 					/* translators: 1) date and time of last webhook received, e.g. 2020-06-28 10:30:50 UTC */
-					__( 'The most recent test webhook, timestamped %s, was processed successfully.', 'elementor-pay-addons' ) :
+					__( 'The most recent test webhook, timestamped %s, was processed successfully.', 'accept-stripe-for-contact-form-7' ) :
 					/* translators: 1) date and time of last webhook received, e.g. 2020-06-28 10:30:50 UTC */
-					__( 'The most recent live webhook, timestamped %s, was processed successfully.', 'elementor-pay-addons' ),
+					__( 'The most recent live webhook, timestamped %s, was processed successfully.', 'accept-stripe-for-contact-form-7' ),
 				gmdate( $date_format, $last_success_at )
 			);
 			return $message;
@@ -199,9 +199,9 @@ class Stripe_Webhook_State {
 			$message = sprintf(
 				$test_mode ?
 					/* translators: 1) date and time webhook monitoring began, e.g. 2020-06-28 10:30:50 UTC */
-					__( 'No test webhooks have been received since monitoring began at %s.', 'elementor-pay-addons' ) :
+					__( 'No test webhooks have been received since monitoring began at %s.', 'accept-stripe-for-contact-form-7' ) :
 					/* translators: 1) date and time webhook monitoring began, e.g. 2020-06-28 10:30:50 UTC */
-					__( 'No live webhooks have been received since monitoring began at %s.', 'elementor-pay-addons' ),
+					__( 'No live webhooks have been received since monitoring began at %s.', 'accept-stripe-for-contact-form-7' ),
 				gmdate( $date_format, $monitoring_began_at )
 			);
 			return $message;
@@ -216,13 +216,13 @@ class Stripe_Webhook_State {
 					 * translators: 2) reason webhook failed
 					 * translators: 3) date and time of last successful webhook e.g. 2020-05-28 10:30:50 UTC
 					 */
-					__( 'Warning: The most recent test webhook, received at %1$s, could not be processed. Reason: %2$s. (The last test webhook to process successfully was timestamped %3$s.)', 'elementor-pay-addons' ) :
+					__( 'Warning: The most recent test webhook, received at %1$s, could not be processed. Reason: %2$s. (The last test webhook to process successfully was timestamped %3$s.)', 'accept-stripe-for-contact-form-7' ) :
 					/*
 					 * translators: 1) date and time of last failed webhook e.g. 2020-06-28 10:30:50 UTC
 					 * translators: 2) reason webhook failed
 					 * translators: 3) date and time of last successful webhook e.g. 2020-05-28 10:30:50 UTC
 					 */
-					__( 'Warning: The most recent live webhook, received at %1$s, could not be processed. Reason: %2$s. (The last live webhook to process successfully was timestamped %3$s.)', 'elementor-pay-addons' ),
+					__( 'Warning: The most recent live webhook, received at %1$s, could not be processed. Reason: %2$s. (The last live webhook to process successfully was timestamped %3$s.)', 'accept-stripe-for-contact-form-7' ),
 				gmdate( $date_format, $last_failure_at ),
 				$last_error,
 				gmdate( $date_format, $last_success_at )
@@ -237,12 +237,12 @@ class Stripe_Webhook_State {
 				 * translators: 2) reason webhook failed
 				 * translators: 3) date and time webhook monitoring began e.g. 2020-05-28 10:30:50 UTC
 				 */
-				__( 'Warning: The most recent test webhook, received at %1$s, could not be processed. Reason: %2$s. (No test webhooks have been processed successfully since monitoring began at %3$s.)', 'elementor-pay-addons' ) :
+				__( 'Warning: The most recent test webhook, received at %1$s, could not be processed. Reason: %2$s. (No test webhooks have been processed successfully since monitoring began at %3$s.)', 'accept-stripe-for-contact-form-7' ) :
 				/* translators: 1) date and time of last failed webhook e.g. 2020-06-28 10:30:50 UTC
 				 * translators: 2) reason webhook failed
 				 * translators: 3) date and time webhook monitoring began e.g. 2020-05-28 10:30:50 UTC
 				 */
-				__( 'Warning: The most recent live webhook, received at %1$s, could not be processed. Reason: %2$s. (No live webhooks have been processed successfully since monitoring began at %3$s.)', 'elementor-pay-addons' ),
+				__( 'Warning: The most recent live webhook, received at %1$s, could not be processed. Reason: %2$s. (No live webhooks have been processed successfully since monitoring began at %3$s.)', 'accept-stripe-for-contact-form-7' ),
 			gmdate( $date_format, $last_failure_at ),
 			$last_error,
 			gmdate( $date_format, $monitoring_began_at )

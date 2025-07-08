@@ -83,7 +83,7 @@ class Checkout_Redirect_Setting extends Settings_API {
 
     function wpcf7_editor_panels( $panels ) {
         $panels['cf7pacr-panel'] = array(
-            'title'    => __( 'Stripe Checkout Redirection', 'contact-form-7-stripe-addon' ),
+            'title'    => __( 'Stripe Checkout Redirection', 'accept-stripe-for-contact-form-7' ),
             'callback' => array($this, 'cf7_payment_settings_panel_html'),
         );
         return $panels;
@@ -149,7 +149,7 @@ class Checkout_Redirect_Setting extends Settings_API {
                 'label'       => 'Stripe Link',
                 'value'       => $settings['stripe_link'],
                 'description' => __( 'During generating this Stripe link, two items are required: <br/> 1. In the "After Payment" tab, select "Don\'t show confirmation page" to ensure customers are redirected back to your site. <br/>
-2. Append the fixed parameter string \'?session_id={CHECKOUT_SESSION_ID}\' after your specify URL.', 'contact-form-7-stripe-addon' ),
+2. Append the fixed parameter string \'?session_id={CHECKOUT_SESSION_ID}\' after your specify URL.', 'accept-stripe-for-contact-form-7' ),
                 'premium'     => true,
             ],
         ] );
@@ -166,28 +166,28 @@ class Checkout_Redirect_Setting extends Settings_API {
 			</div>
 			<div id="pricing-section">
 				<h3 class="text-xl font-semibold mb-4"><?php 
-        echo esc_html__( 'Pricing Settings', 'contact-form-7-stripe-addon' );
+        echo esc_html__( 'Pricing Settings', 'accept-stripe-for-contact-form-7' );
         ?></h3>
 				<div class="space-y-4">
 					<?php 
         $this->render_form_fields( [
             'email_field'  => [
                 'type'        => 'text',
-                'label'       => esc_html__( 'Customer Email Field', 'contact-form-7-stripe-addon' ),
+                'label'       => esc_html__( 'Customer Email Field', 'accept-stripe-for-contact-form-7' ),
                 'value'       => $settings['email_field'],
                 'placeholder' => "[your-email]",
-                'description' => esc_html__( 'a fixed value or a form field such as [your-email]', 'contact-form-7-stripe-addon' ),
+                'description' => esc_html__( 'a fixed value or a form field such as [your-email]', 'accept-stripe-for-contact-form-7' ),
             ],
             'payment_type' => [
                 'type'        => 'dropdown',
-                'label'       => esc_html__( 'Payment Type', 'contact-form-7-stripe-addon' ),
+                'label'       => esc_html__( 'Payment Type', 'accept-stripe-for-contact-form-7' ),
                 'value'       => $settings['payment_type'],
                 'options'     => [
-                    'onetime'      => esc_html__( 'One-time', 'contact-form-7-stripe-addon' ),
-                    'subscription' => esc_html__( 'Subscription (pro)', 'contact-form-7-stripe-addon' ),
-                    'flex'         => esc_html__( 'Flex (pro)', 'contact-form-7-stripe-addon' ),
+                    'onetime'      => esc_html__( 'One-time', 'accept-stripe-for-contact-form-7' ),
+                    'subscription' => esc_html__( 'Subscription (pro)', 'accept-stripe-for-contact-form-7' ),
+                    'flex'         => esc_html__( 'Flex (pro)', 'accept-stripe-for-contact-form-7' ),
                 ],
-                'description' => esc_html__( 'One-time, Subscription, or Flex (decided by end-user)', 'contact-form-7-stripe-addon' ),
+                'description' => esc_html__( 'One-time, Subscription, or Flex (decided by end-user)', 'accept-stripe-for-contact-form-7' ),
             ],
         ] );
         ?>
@@ -197,10 +197,10 @@ class Checkout_Redirect_Setting extends Settings_API {
 					<div class="mt-8">
 						<nav class="payment-type-tabs" aria-label="Tabs">
 							<a href="#" class="payment-type-tab" data-tab="onetime"><?php 
-        echo esc_html__( 'One-time', 'contact-form-7-stripe-addon' );
+        echo esc_html__( 'One-time', 'accept-stripe-for-contact-form-7' );
         ?></a>
 							<a href="#" class="payment-type-tab" data-tab="subscription"><?php 
-        echo esc_html__( 'Subscription (pro)', 'contact-form-7-stripe-addon' );
+        echo esc_html__( 'Subscription (pro)', 'accept-stripe-for-contact-form-7' );
         ?></a>
 						</nav>
 

@@ -190,7 +190,7 @@ class Stripe_Helper {
 			}
 		}
 		$list     = array();
-		$list[''] = __( 'Select one' );
+		$list[''] = __( 'Select one', 'accept-stripe-for-contact-form-7' );
 		foreach ( $prices->data as $price ) {
 			$list[ $price['id'] ] = $price['product']['name'] . ' - ' . self::format_price( $price );
 		}

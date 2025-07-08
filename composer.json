@@ -1,0 +1,12 @@
+{
+    "name": "pay-addons/cf7",
+    "type": "library",
+    "require": {
+        "pelago/emogrifier": "^6.0",
+        "symfony/css-selector": "5.4.21",
+        "stripe/stripe-php": "^17.4"
+    },
+    "config": {
+        "platform-check": false
+    }
+}

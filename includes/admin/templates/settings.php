@@ -1,5 +1,7 @@
 <?php
-
+if ( !defined( 'ABSPATH' ) ) {
+    exit;
+}
 use CF7PA_Pay_Addons\Shared\Utils;
 use CF7PA_Pay_Addons\Stripe\Stripe_Webhook_State;
 

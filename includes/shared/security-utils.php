@@ -11,7 +11,7 @@ class Security_Utils {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			return new WP_Error(
 				'rest_forbidden',
-				esc_html__( 'You dont have the right permissions', 'cf7_pay_addons' ),
+				esc_html__( 'You dont have the right permissions', 'accept-stripe-for-contact-form-7' ),
 				array( 'status' => 401 )
 			);
 		}
@@ -24,7 +24,7 @@ class Security_Utils {
 		if ( ! wp_verify_nonce( $nonce, 'wp_rest' ) ) {
 			return new WP_Error(
 				'rest_forbidden',
-				esc_html__( 'You are not allowed to do that', 'cf7_pay_addons' ),
+				esc_html__( 'You are not allowed to do that', 'accept-stripe-for-contact-form-7' ),
 				array( 'status' => 403 )
 			);
 		}

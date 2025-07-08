@@ -46,7 +46,7 @@ function cf7pa_help_tip($tip, $allow_html = false)
 function cf7pa_upgrade_link()
 {
 	echo '<section class="flex justify-center">
-	<a class="font-medium text-blue-600 dark:text-blue-500 hover:underline" href="' . esc_url(cf7pa_fs()->get_upgrade_url()) . '">' . esc_html__('Upgrade to unlock this feature!', 'contact-form-7-stripe-addon') . '</a>
+	<a class="font-medium text-blue-600 dark:text-blue-500 hover:underline" href="">' . esc_html__('Upgrade to unlock this feature!', 'accept-stripe-for-contact-form-7') . '</a>
 	</section>';
 }
 
