@@ -33,7 +33,7 @@ class Checkout_Redirect_Setting extends Settings_API {
 
     function save_cf7_checkout_redirect_setting( $contact_form, $data, $context ) {
         $form_id = $contact_form->id();
-        if ( !isset( $_POST['save_checkout_redirect_setting_nonce'] ) || !wp_verify_nonce( $_POST['save_checkout_redirect_setting_nonce'], 'save_checkout_redirect_setting' ) ) {
+        if ( !isset( $_POST['save_checkout_redirect_setting_nonce'] ) || !wp_verify_nonce( sanitize_text_field( wp_unslash ( $_POST['save_checkout_redirect_setting_nonce'])), 'save_checkout_redirect_setting' ) ) {
             return;
         }
         $payment_settings = $_POST[static::$_prefix];

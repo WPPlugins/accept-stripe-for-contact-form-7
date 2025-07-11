@@ -1,5 +1,5 @@
-/******/ (() => { // webpackBootstrap
-/******/ 	"use strict";
+(() => {
+"use strict";
 var __webpack_exports__ = {};
 
 ;// CONCATENATED MODULE: ./shared/utils.js
@@ -784,5 +784,5 @@ class CF7PAFormRedirection extends form_base {
   });
 })(jQuery);
 
-/******/ })()
+})()
 ;

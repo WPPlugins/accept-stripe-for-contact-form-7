@@ -1,5 +1,7 @@
 <?php
 
+if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
+
 function cf7pa_sanitize_tooltip($var)
 {
 	return htmlspecialchars(
@@ -97,13 +99,13 @@ add_action('init', function() {
 function cf7pa_add_custom_mail_tags($output, $name, $html, $mail_tag) {
     if ($name === 'payment_intent_id') {
         return isset($_POST['_cf7pa_payment_intent_id']) 
-            ? $_POST['_cf7pa_payment_intent_id'] 
+            ? sanitize_text_field(wp_unslash($_POST['_cf7pa_payment_intent_id'])) 
             : '';
     }
 
     if ($name === 'session_checkout_id') {
         return isset($_POST['_cf7pa_session_checkout_id']) 
-            ? $_POST['_cf7pa_session_checkout_id'] 
+            ? sanitize_text_field(wp_unslash($_POST['_cf7pa_session_checkout_id'])) 
             : '';
     }
 

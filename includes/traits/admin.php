@@ -40,22 +40,6 @@ trait Admin
                 array('jquery'),
                 CF7PA_PLUGIN_VERSION
             );
-            // wp_enqueue_style( 'select2', 'https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/css/select2.min.css' );
-            // wp_enqueue_script(
-            //     'select2',
-            //     'https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/js/select2.min.js',
-            //     array('jquery'),
-            //     '4.0.13',
-            //     true
-            // );
-            // wp_enqueue_style('flowbite-css', 'https://cdnjs.cloudflare.com/ajax/libs/flowbite/1.8.0/flowbite.min.css', false, null, false );
-            // wp_enqueue_script(
-            //     'flowbite-js',
-            //     'https://cdnjs.cloudflare.com/ajax/libs/flowbite/1.8.0/flowbite.min.js',
-            //     false,
-            //     null,
-            //     true
-            // );
             wp_enqueue_style(
                 'cf7-pay-addons-admin-css',
                 CF7PA_ADDONS_ASSET_URL . 'admin/css/admin.css',

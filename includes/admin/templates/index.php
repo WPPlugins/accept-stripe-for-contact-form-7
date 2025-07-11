@@ -1,4 +1,7 @@
 <?php
+
+if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
+
 $is_premium = false; //cf7pa_fs()->can_use_premium_code__premium_only();
 ?>
 <div class="cf7pa-container flex flex-col justify-center border-b border-gray-200 dark:border-gray-700">

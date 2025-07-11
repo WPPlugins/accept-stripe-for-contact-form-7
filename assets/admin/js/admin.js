@@ -1,5 +1,5 @@
-/******/ (() => { // webpackBootstrap
-/******/ 	"use strict";
+(() => {
+"use strict";
 var __webpack_exports__ = {};
 
 ;// CONCATENATED MODULE: ./shared/alert.js
@@ -1475,9 +1475,6 @@ function popperGenerator(generatorOptions) {
         state.orderedModifiers = orderedModifiers.filter(function (m) {
           return m.enabled;
         }); // Validate the provided modifiers so that the consumer will get warned
-        // if one of the modifiers is invalid for any reason
-
-        if (false) { var _getComputedStyle, marginTop, marginRight, marginBottom, marginLeft, flipModifier, modifiers; }
 
         runModifierEffects();
         return instance.update();
@@ -1906,7 +1903,6 @@ function computeStyles(_ref5) {
       _options$roundOffsets = options.roundOffsets,
       roundOffsets = _options$roundOffsets === void 0 ? true : _options$roundOffsets;
 
-  if (false) { var transitionProperty; }
 
   var commonStyles = {
     placement: getBasePlacement(state.placement),
@@ -4760,5 +4756,5 @@ function bindformSettings ($root) {
   });
 })(jQuery);
 
-/******/ })()
+})()
 ;
