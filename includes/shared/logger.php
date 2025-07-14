@@ -32,24 +32,24 @@ class Logger {
 	 * @param array $params - settable options
 	 */
 	public static function createLogFile() {
-		// $time             = gmdate( static::$options['dateFormat'] );
-		// static::$log_file = CF7PA_ADDONS_LOG_FOLDER . "/{$time}.log";
+		$time             = gmdate( static::$options['dateFormat'] );
+		static::$log_file = CF7PA_ADDONS_LOG_FOLDER . "/{$time}.log";
 
-		// //Check if directory /logs exists
-		// if ( ! file_exists( CF7PA_ADDONS_LOG_FOLDER ) ) {
-		// 	// mkdir( CF7PA_ADDONS_LOG_FOLDER, 0777, true );
-		// }
+		//Check if directory /logs exists
+		if ( ! file_exists( CF7PA_ADDONS_LOG_FOLDER ) ) {
+			mkdir( CF7PA_ADDONS_LOG_FOLDER, 0777, true );
+		}
 
-		// //Create log file if it doesn't exist.
-		// if ( ! file_exists( static::$log_file ) ) {
-		// 	// fopen( static::$log_file, 'w' ) or exit( "Can't create {static::log_file}!" );
-		// }
+		//Create log file if it doesn't exist.
+		if ( ! file_exists( static::$log_file ) ) {
+			fopen( static::$log_file, 'w' ) or exit( "Can't create {static::log_file}!" );
+		}
 
-		// //Check permissions of file.
-		// if ( ! is_writable( static::$log_file ) ) {
-		// 	//throw exception if not writable
-		// 	throw new Exception( 'ERROR: Unable to write to file!', 1 );
-		// }
+		//Check permissions of file.
+		if ( ! is_writable( static::$log_file ) ) {
+			//throw exception if not writable
+			throw new Exception( 'ERROR: Unable to write to file!', 1 );
+		}
 	}
 
 	/**
@@ -218,47 +218,47 @@ class Logger {
 	 */
 	// public function writeLog($message, $line = null, $displayMessage = null, $severity)
 	public static function writeLog( $args = array() ) {
-		// $sys_settings = get_option( 'cf7pa_sys_settings', array() );
-		// if ( array_key_exists( 'cf7pa_sys_settings', $sys_settings ) && ! $sys_settings['enable_logging'] ) {
-		// 	return;
-		// }
+		$sys_settings = get_option( 'cf7pa_sys_settings', array() );
+		if ( array_key_exists( 'cf7pa_sys_settings', $sys_settings ) && ! $sys_settings['enable_logging'] ) {
+			return;
+		}
 
-		// //Create the log file
-		// static::createLogFile();
+		//Create the log file
+		static::createLogFile();
 
-		// // open log file
-		// if ( ! is_resource( static::$file ) ) {
-		// 	static::openLog();
-		// }
+		// open log file
+		if ( ! is_resource( static::$file ) ) {
+			static::openLog();
+		}
 
-		// // // grab the url path
-		// // $path = $_SERVER["SERVER_NAME"] . $_SERVER["REQUEST_URI"];
+		// // grab the url path
+		// $path = $_SERVER["SERVER_NAME"] . $_SERVER["REQUEST_URI"];
 
-		// //Grab time - based on the time format
-		// $time = gmdate( static::$options['logFormat'] );
+		//Grab time - based on the time format
+		$time = gmdate( static::$options['logFormat'] );
 
-		// // Convert context to json
-		// $context = wp_json_encode( $args['context'] );
+		// Convert context to json
+		$context = wp_json_encode( $args['context'] );
 
-		// $caller = array_shift( $args['bt'] );
-		// $btLine = $caller['line'];
-		// $btPath = $caller['file'];
+		$caller = array_shift( $args['bt'] );
+		$btLine = $caller['line'];
+		$btPath = $caller['file'];
 
-		// $path = basename( $btPath );
+		$path = basename( $btPath );
 
-		// // Create log variable = value pairs
-		// $timeLog     = is_null( $time ) ? '[N/A] ' : "[{$time}] ";
-		// $pathLog     = is_null( $path ) ? '[N/A] ' : "[{$path}] ";
-		// $lineLog     = is_null( $btLine ) ? '[N/A] ' : "[{$btLine}] ";
-		// $severityLog = is_null( $args['severity'] ) ? '[N/A]' : "[{$args['severity']}]";
-		// $messageLog  = is_null( $args['message'] ) ? 'N/A' : "{$args['message']}";
-		// $contextLog  = empty( $args['context'] ) ? '' : "{$context}";
+		// Create log variable = value pairs
+		$timeLog     = is_null( $time ) ? '[N/A] ' : "[{$time}] ";
+		$pathLog     = is_null( $path ) ? '[N/A] ' : "[{$path}] ";
+		$lineLog     = is_null( $btLine ) ? '[N/A] ' : "[{$btLine}] ";
+		$severityLog = is_null( $args['severity'] ) ? '[N/A]' : "[{$args['severity']}]";
+		$messageLog  = is_null( $args['message'] ) ? 'N/A' : "{$args['message']}";
+		$contextLog  = empty( $args['context'] ) ? '' : "{$context}";
 
-		// // Write time, url, & message to end of file
-		// fwrite( static::$file, "{$timeLog}{$pathLog}{$lineLog}: {$severityLog} - {$messageLog} {$contextLog}" . PHP_EOL );
+		// Write time, url, & message to end of file
+		fwrite( static::$file, "{$timeLog}{$pathLog}{$lineLog}: {$severityLog} - {$messageLog} {$contextLog}" . PHP_EOL );
 
-		// // Close file stream
-		// static::closeFile();
+		// Close file stream
+		static::closeFile();
 	}
 
 	/**
@@ -266,18 +266,18 @@ class Logger {
 	 * @return void
 	 */
 	private static function openLog() {
-		// $openFile = static::$log_file;
-		// // 'a' option = place pointer at end of file
-		// static::$file = fopen( $openFile, 'a' ) or exit( "Can't open $openFile!" );
+		$openFile = static::$log_file;
+		// 'a' option = place pointer at end of file
+		static::$file = fopen( $openFile, 'a' ) or exit( "Can't open $openFile!" );
 	}
 
 	/**
 	 *  Close file stream
 	 */
 	public static function closeFile() {
-		// if ( static::$file ) {
-		// 	fclose( static::$file );
-		// }
+		if ( static::$file ) {
+			fclose( static::$file );
+		}
 	}
 
 	/**

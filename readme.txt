@@ -4,7 +4,7 @@ Tags: contact form 7, form, stripe, credit card, google pay
 Requires at least: 4.9
 Tested up to: 6.8
 Requires PHP: 7.0
-Stable tag: 1.5.5
+Stable tag: 1.6.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -12,7 +12,7 @@ Build your one-time and recurring payment form together with contact form 7 and 
 
 == Description ==
 
-Contact Form 7 Stripe Payment addon is a payment solution to build your payment page or form with contact form 7. It’s the easiest way to create any one-time or recurring order form, payment form, or subscription event with all kinds payment methods like Credit Cards, PayPal, Google Pay, ApplePay, Afterpay, Affirm, ACH, Klarna, iDEAL, and more.
+Contact Form 7 Stripe Payment addon is a payment solution to build your payment page or form with contact form 7. It’s the easiest way to create any one-time or recurring order form, payment form, donation form, or subscription event with all kinds payment methods like Credit Cards, PayPal, Google Pay, ApplePay, Afterpay, Affirm, ACH, Klarna, iDEAL, and more.
 
 With stripe payment addons for Contact Form 7, you can create custom payment forms and accept payments directly on your website using Stripe. Whether you're selling products, services, or accepting donations, Payment Addons for Contact Form 7 makes it easy to get paid.
 

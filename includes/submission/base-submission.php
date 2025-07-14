@@ -195,7 +195,7 @@ class Base_Submission {
     }
 
     static function get_post_data_by_session() {
-        return wp_kses_post($_SESSION[self::$session_prefix]);
+        return $_SESSION[self::$session_prefix];
     }
 
     static function clear_session_transient() {

@@ -3,7 +3,7 @@
 /**
  * Plugin Name: Payment Addons For Contact Form 7 With Stripe
  * Description: The easiest way to add STRIPE payment functionality to build your one-time and recurring payment form together with contact form 7 without creating an entire online store.
- * Version:     1.5.5
+ * Version:     1.6.0
  * Author:    	Payment Addons, support@payaddons.com 
  * Author URI:	https://payaddons.com
  * Text Domain: accept-stripe-for-contact-form-7
@@ -23,7 +23,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @since 1.0.0
  */
 define('CF7PA_PLUGIN_NAME', 'Stripe Payment for Contact from 7');
-define('CF7PA_PLUGIN_VERSION', '1.5.4');
+define('CF7PA_PLUGIN_VERSION', '1.6.0');
+define('CF7PA_PLUGIN_SLUG', 'cf7-pay-addons');
 define('CF7PA_PLUGIN_URL', 'https://payaddons.com/');
 define('CF7PA_PLUGIN_TEMPLATE_URL', 'https://api.payaddons.com/cf7');
 define('CF7PA_ADDONS_REST_API', 'cf7pa/v1/');
@@ -34,16 +35,13 @@ define('CF7PA_ADDONS_EMAILS_TEMPLATE_PATH', CF7PA_ADDONS_PATH . '/includes/email
 define('CF7PA_ADDONS_ASSET_PATH', CF7PA_ADDONS_PATH . '/assets/');
 define('CF7PA_ADDONS_URL', trailingslashit(plugins_url('/', __FILE__)));
 define('CF7PA_ADDONS_ASSET_URL', CF7PA_ADDONS_URL . '/assets/');
+define('CF7PA_ADDONS_LOG_FOLDER', plugin_dir_path(__FILE__) . 'logs');
 
-$upload_dir = wp_upload_dir();
-$log_folder = trailingslashit($upload_dir['basedir']) . 'cf7-pay-addon/logs/';
-define('CF7PA_ADDONS_LOG_FOLDER', $log_folder);
-
-// if ( ! function_exists( 'cf7pa_fs' ) ) {
-// 	require_once('freemius-config.php');
-// } else {
-// 	cf7pa_fs()->set_basename( false, __FILE__ );
-// }
+if ( ! function_exists( 'cf7pa_fs' ) ) {
+	require_once('freemius-config.php');
+} else {
+	cf7pa_fs()->set_basename( false, __FILE__ );
+}
 require_once CF7PA_ADDONS_PATH . '/vendor/autoload.php';
 require_once CF7PA_ADDONS_PATH . '/autoload.php';
 require_once CF7PA_ADDONS_PATH . '/bootstrap.php';
@@ -88,6 +86,6 @@ if ( !function_exists('cf7pa_plugin_uninstall') ) {
 			delete_option( 'cf7pa_sys_settings' );
 		}
 		
-		// cf7pa_fs()->add_action('after_uninstall', 'cf7pa_fs_uninstall_cleanup');
+		cf7pa_fs()->add_action('after_uninstall', 'cf7pa_fs_uninstall_cleanup');
 	}
 }

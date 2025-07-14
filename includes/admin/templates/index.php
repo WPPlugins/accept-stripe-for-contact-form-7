@@ -1,8 +1,5 @@
 <?php
-
-if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
-
-$is_premium = false; //cf7pa_fs()->can_use_premium_code__premium_only();
+$is_premium = cf7pa_fs()->can_use_premium_code__premium_only();
 ?>
 <div class="cf7pa-container flex flex-col justify-center border-b border-gray-200 dark:border-gray-700">
 	<header class="cf7pa-nav-bar">
@@ -25,14 +22,26 @@ $is_premium = false; //cf7pa_fs()->can_use_premium_code__premium_only();
 				</a>
 			</li>
 		</ul>
+    <?php if (!cf7pa_fs()->can_use_premium_code()) { ?>
+      <div class="inline-flex items-center">
+        <a class="cf7pa-button-link" href="<?php echo cf7pa_fs()->get_trial_url(); ?>" rel="external noreferrer noopener">Start free trial</a>
+      </div>
+    <?php } ?>
 	</header>
-
+  <script>
+    window.cf7pa = window.cf7pa || {};
+    window.cf7pa.can_use_premium_code = <?php echo cf7pa_fs()->can_use_premium_code(); ?>;
+  </script>
 	<div class="cf7pa-tabs">
 		<?php
 		if ( !defined( 'ABSPATH' ) ) {
     	exit;
 		}
 		require_once CF7PA_ADDONS_PATH . '/includes/admin/templates/settings.php';
+
+		if ( $is_premium ) {
+			require_once CF7PA_ADDONS_PATH . '/includes/admin/templates/emails.php';
+		}
 		?>
 	</div>
 </div>

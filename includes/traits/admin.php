@@ -34,11 +34,29 @@ trait Admin
     public function admin_enqueue_scripts( $hook ) {
         $support_pages = ['contact-form-7-pay-addons', 'wpcf7-new', 'wpcf7'];
         if ( isset( $_GET['page'] ) && in_array( $_GET['page'], $support_pages ) ) {
+            wp_enqueue_script( 'wp-color-picker' );
+            wp_enqueue_style( 'wp-color-picker' );
             wp_enqueue_script(
                 'epa-tiptip',
                 CF7PA_ADDONS_ASSET_URL . 'lib/js/jquery-tiptip/jquery.tipTip.js',
                 array('jquery'),
                 CF7PA_PLUGIN_VERSION
+            );
+            wp_enqueue_style( 'select2', 'https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/css/select2.min.css' );
+            wp_enqueue_script(
+                'select2',
+                'https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/js/select2.min.js',
+                array('jquery'),
+                '4.0.13',
+                true
+            );
+            // wp_enqueue_style('flowbite-css', 'https://cdnjs.cloudflare.com/ajax/libs/flowbite/1.8.0/flowbite.min.css', false, null, false );
+            wp_enqueue_script(
+                'flowbite-js',
+                'https://cdnjs.cloudflare.com/ajax/libs/flowbite/1.8.0/flowbite.min.js',
+                false,
+                null,
+                true
             );
             wp_enqueue_style(
                 'cf7-pay-addons-admin-css',

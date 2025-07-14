@@ -85,7 +85,7 @@ class Rest_API_Stripe_Webhooks_Controller extends \WP_REST_Controller {
             http_response_code( 200 );
         } catch ( \Exception $e ) {
             Logger::error( 'Exception detail:', wp_json_encode( $e ) );
-            return new \WP_Error('stripe_error', 'Exception', array(
+            return new \WP_Error('stripe_error', __( $e->getMessage() ), array(
                 'status' => 400,
             ));
         }

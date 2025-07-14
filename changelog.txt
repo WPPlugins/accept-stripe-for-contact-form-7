@@ -1,3 +1,10 @@
+= 1.6.0 - 2025-07-13 =
+feat: add email template theme settings.
+feat: add override email template option.
+fix: dark mode compatibility fix.
+chore: upgrade stripe lib.
+chore: change plugin display name.
+
 = 1.5.1 - 2025-02-21 =
 fix: merge fields amount, customer.phone issue.
 feat: add payment_intent_id & session_checkout_id mail tag, remove payment_id mail tag.

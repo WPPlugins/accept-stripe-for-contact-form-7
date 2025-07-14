@@ -48,7 +48,7 @@ function cf7pa_help_tip($tip, $allow_html = false)
 function cf7pa_upgrade_link()
 {
 	echo '<section class="flex justify-center">
-	<a class="font-medium text-blue-600 dark:text-blue-500 hover:underline" href="">' . esc_html__('Upgrade to unlock this feature!', 'accept-stripe-for-contact-form-7') . '</a>
+	<a class="font-medium text-blue-600 dark:text-blue-500 hover:underline" href="' . esc_url(cf7pa_fs()->get_upgrade_url()) . '">' . esc_html__('Upgrade to unlock this feature!', 'accept-stripe-for-contact-form-7') . '</a>
 	</section>';
 }
 
@@ -112,3 +112,20 @@ function cf7pa_add_custom_mail_tags($output, $name, $html, $mail_tag) {
     return $output;
 }
 add_filter('wpcf7_special_mail_tags', 'cf7pa_add_custom_mail_tags', 10, 4);
+
+
+function cf7pa_color_picker($name, $value = '')
+{
+?>
+		<div class="cf7pa-colorpicker-field">
+				<span class="cf7pa-colorpickpreview" style="background: <?php echo esc_attr($value); ?>">&nbsp;</span>
+				<input
+						name="<?php echo esc_attr($name); ?>"
+						id="<?php echo esc_attr($name); ?>"
+						type="text"
+						dir="ltr"
+						value="<?php echo esc_attr($value); ?>"
+						class="cf7pa-colorpick" />
+		</div>
+<?php
+}

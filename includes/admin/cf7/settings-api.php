@@ -201,12 +201,12 @@ abstract class Settings_API {
 
 	public function render_form_fields($fields)
 	{
-		$is_premium = false; // cf7pa_fs()->can_use_premium_code__premium_only();
+		$is_premium = cf7pa_fs()->can_use_premium_code__premium_only();
 		foreach ($fields as $key => $field) {
 			$method = 'generate_' . $field['type'] . '_field';
 			$allow = empty($field['premium']) || $is_premium;
 			if (method_exists($this, $method) && $allow) {
-				echo wp_kses_post($this->$method($key, wp_kses_post($field)));
+				echo $this->$method($key, $field);
 			}
 		}
 	}

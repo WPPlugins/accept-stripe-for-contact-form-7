@@ -30,4 +30,8 @@ class Security_Utils {
 		}
 		return true;
 	}
+	
+	public static function is_pro() {
+		return cf7pa_fs()->can_use_premium_code();
+	}
 }

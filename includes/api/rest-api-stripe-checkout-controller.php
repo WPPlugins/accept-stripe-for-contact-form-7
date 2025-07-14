@@ -57,11 +57,11 @@ class Rest_API_Stripe_Checkout_Controller extends \WP_REST_Controller {
 		// Retrieve the Contact Form 7 form messages
 		$form = \WPCF7_ContactForm::get_instance($form_id);
 		if (!$form) {
-			return new \WP_Error('form_not_found', __('Contact form not found', 'accept-stripe-for-contact-form-7'), array('status' => 404));
+			return new \WP_Error('form_not_found', 'Contact form not found' . esc_html($form_id), array('status' => 404));
 		}
 
 		if(!Form_Redirection_Submission::is_submission_enable($form_id, Checkout_Redirect_Setting::$_setting_id)) {
-			return new \WP_Error('form_checkout_disabled', __('form checkout is disabled', 'accept-stripe-for-contact-form-7'), array('status' => 401));
+			return new \WP_Error('form_checkout_disabled', 'form checkout is disabled' . esc_html($form_id), array('status' => 401));
 		}
 
 		$messages = $form->prop('messages');
@@ -84,7 +84,7 @@ class Rest_API_Stripe_Checkout_Controller extends \WP_REST_Controller {
 			] );
 		} catch ( \Exception $ex ) {
 			Logger::error( 'retrieve_checkout_session ' . $ex->getMessage() );
-			return new \WP_Error( 'stripe_error', 'error', array( 'status' => 400 ) );
+			return new \WP_Error( 'stripe_error', esc_html__( $ex->getMessage() ), array( 'status' => 400 ) );
 		}
 	}
 
@@ -117,7 +117,7 @@ class Rest_API_Stripe_Checkout_Controller extends \WP_REST_Controller {
 			}
 		} else {
 			Logger::error('Contact form not found for ID: ' . $form_id);
-			return new \WP_Error('stripe_error', 'Contact form not found for ID: ' . $form_id, array('status' => 404));
+			return new \WP_Error('stripe_error', 'Contact form not found for ID: ' . esc_html($form_id), array('status' => 404));
 		}
 	}
 
