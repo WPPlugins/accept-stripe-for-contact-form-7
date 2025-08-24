@@ -50,7 +50,9 @@ class Rest_API_Stripe_Checkout_Controller extends \WP_REST_Controller {
 	}
 
 	public function retrieve_checkout_session( \WP_REST_Request $request ) {
-		$stored_data = Form_Redirection_Submission::get_post_data_by_session();
+		$postData = $request->get_params();
+		$session_id = sanitize_text_field( $postData['session_id'] );
+		$stored_data = Form_Redirection_Submission::get_post_data_by_transient($session_id);
 		if ($stored_data && isset($stored_data['_wpcf7'])) {
 			$form_id = $stored_data['_wpcf7'];
 		}
@@ -68,9 +70,6 @@ class Rest_API_Stripe_Checkout_Controller extends \WP_REST_Controller {
 		if (empty($messages)) {
 			$messages = wpcf7_messages();
 		}
-
-		$postData = $request->get_params();
-		$session_id = sanitize_text_field( $postData['session_id'] );
 		try {
 			$session = Stripe_API::retrieve_checkout_session( $session_id, [ 'expand' => ['payment_intent'] ] );
 			$payment_status = $session->payment_intent->status ?? $session->payment_status;

@@ -176,11 +176,7 @@ class Base_Submission {
         return wp_parse_url( get_site_url(), PHP_URL_HOST );
     }
 
-    public function store_post_data( $key ) {
-        set_transient( $key, $_POST );
-    }
-
-    static function is_submission_enable( $form_id, $form_setting_id ) {
+    public static function is_submission_enable( $form_id, $form_setting_id ) {
         // Get payment settings
         $form_settings = get_post_meta( $form_id, $form_setting_id, true );
         // Check if payment is enabled for this form
@@ -190,16 +186,20 @@ class Base_Submission {
         return true;
     }
 
-    static function store_post_data_by_session() {
-        $_SESSION[self::$session_prefix] = $_POST;
+    public static function store_post_data_by_transient( $key ) {
+        $transient_key = self::$session_prefix . $key;
+        set_transient( $transient_key, $_POST, 60 * 60 * 2 );
+        // 2 hours expiry
     }
 
-    static function get_post_data_by_session() {
-        return $_SESSION[self::$session_prefix];
+    public static function get_post_data_by_transient( $key ) {
+        $transient_key = self::$session_prefix . $key;
+        return get_transient( $transient_key );
     }
 
-    static function clear_session_transient() {
-        unset($_SESSION[self::$session_prefix]);
+    public static function clear_post_data_transient( $key ) {
+        $transient_key = self::$session_prefix . $key;
+        delete_transient( $transient_key );
     }
 
 }

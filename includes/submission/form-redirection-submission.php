@@ -39,9 +39,6 @@ class Form_Redirection_Submission extends Base_Submission
 		// append form id
 		$form_data['form_id'] = $form_id;	
 		
-		// Store POST data in transient for check status
-		self::store_post_data_by_session();
-		
 		// Create Checkout Session
 		try {
 			$redirect_link = '';
@@ -54,8 +51,8 @@ class Form_Redirection_Submission extends Base_Submission
 				$checkout_session = $this->create_session_checkout($form_data);
 				$redirect_link = $checkout_session->url;
 				
-				// Store POST data in transient for webhook later use
-				$this->store_post_data($checkout_session->id);
+				// Store POST data in transient forlater use
+				$this->store_post_data_by_transient($checkout_session->id);
 			}
 			$response['status'] = 'stripe-checkout-success';
 			$response['redirectUrl'] = $redirect_link;
@@ -71,6 +68,8 @@ class Form_Redirection_Submission extends Base_Submission
 	public function create_session_checkout($contact_form_data) {
 		$session_checkout_args = $this->collect_session_checkout_args($contact_form_data);
 
+		$session_checkout_args = apply_filters( 'cf7pa_pay_addons/form/create_checkout_session', $session_checkout_args, $contact_form_data );
+
 		$session_checkout = Stripe_API::create_checkout_session($session_checkout_args);
 
 		return $session_checkout;
@@ -83,10 +82,11 @@ class Form_Redirection_Submission extends Base_Submission
 
 		$save_metadata = isset($form_settings['save_metadata']) && $form_settings['save_metadata'] == 'yes';
 
+		$quantity = floatval($form_settings[
+			$is_subscription ? 'sub_quantity_field' : 'onetime_quantity_field'
+		]);
 		$line_item = [
-			'quantity' => floatval($form_settings[
-				$is_subscription ? 'sub_quantity_field' : 'onetime_quantity_field'
-			]),
+			'quantity' => apply_filters('cf7pa_pay_addons/form/create_checkout_session/quantity', $quantity, $contact_form_data, $form_settings),
 		];
 		if($is_subscription && $form_settings['sub_enable_pricing_plan'] == 'yes') {
 			$price_id = $form_settings['sub_price_id_field'];
@@ -107,7 +107,7 @@ class Form_Redirection_Submission extends Base_Submission
 			];
 			$line_item['price_data'] = [
 				'currency' => $currency,
-				'unit_amount' => $unit_amount * 100,
+				'unit_amount' => apply_filters('cf7pa_pay_addons/form/create_checkout_session/unit_amount', $unit_amount * 100, $contact_form_data, $form_settings),
 				'product_data' => [
 					'name' => $name,
 				],

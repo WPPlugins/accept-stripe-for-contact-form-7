@@ -89,13 +89,6 @@ function cf7pa_skip_spam_filter ($skip, $submission) {
 };
 add_filter('wpcf7_skip_spam_check', 'cf7pa_skip_spam_filter', 10, 2);
 
-// Start session if not already started
-add_action('init', function() {
-	if (!session_id()) {
-			// session_start(); // site health fix
-	}
-});
-
 function cf7pa_add_custom_mail_tags($output, $name, $html, $mail_tag) {
     if ($name === 'payment_intent_id') {
         return isset($_POST['_cf7pa_payment_intent_id']) 

@@ -4,7 +4,7 @@ Tags: contact form 7, form, stripe, credit card, google pay
 Requires at least: 4.9
 Tested up to: 6.8
 Requires PHP: 7.0
-Stable tag: 1.6.0
+Stable tag: 1.6.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -56,7 +56,7 @@ With stripe payment addons for Contact Form 7, you can create custom payment for
 [documentation](https://cf7-docs.payaddons.com/basics/contact-form-7-payment-element)
 [online demo](https://payaddons.com/contact-form-7-stripe-payment-element-demo/)
 
-📧 Email Notification (Pro)
+📧 Email Notification & Template customization (Pro)
 
 We currently offer notifications for three event types, You can design your email templates with built-in placeholder fields like amount, currency, customer email, address, etc...
 
