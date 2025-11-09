@@ -1,127 +1,266 @@
-=== Payment Addons For Contact Form 7 With Stripe ===
+=== Payment Plugins for Contact Form 7 - by Pay Addons ===
 Contributors: payaddons
-Tags: contact form 7, form, stripe, credit card, google pay
+Tags: contact form 7, stripe, payment, credit card, subscription
 Requires at least: 4.9
 Tested up to: 6.8
 Requires PHP: 7.0
-Stable tag: 1.6.4
+Stable tag: 1.7.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
-Build your one-time and recurring payment form together with contact form 7 and Stripe without creating an entire online store.
+Accept payments through Contact Form 7 with Stripe. Create payment forms, donation forms, and subscriptions with credit cards, Google Pay, Apple Pay, and more. Offical Stripe Partner.
 
 == Description ==
 
-Contact Form 7 Stripe Payment addon is a payment solution to build your payment page or form with contact form 7. It’s the easiest way to create any one-time or recurring order form, payment form, donation form, or subscription event with all kinds payment methods like Credit Cards, PayPal, Google Pay, ApplePay, Afterpay, Affirm, ACH, Klarna, iDEAL, and more.
+Transform your Contact Form 7 into a powerful payment solution. **Payment Plugins for Contact Form 7** lets you accept one-time and recurring payments directly on your website using Stripe—no online store required.
 
-With stripe payment addons for Contact Form 7, you can create custom payment forms and accept payments directly on your website using Stripe. Whether you're selling products, services, or accepting donations, Payment Addons for Contact Form 7 makes it easy to get paid.
+Perfect for selling products, accepting donations, collecting event registrations, or managing subscriptions.
 
-== Features ==
+= 🎯 Why Choose This Plugin? =
 
-🔒 Form Checkout Redirect
+* **Easy Setup** - Connect your Stripe account and start accepting payments in minutes
+* **Multiple Payment Methods** - Credit cards, Google Pay, Apple Pay, PayPal (Europe), ACH, Klarna, iDEAL, and 15+ more
+* **Flexible Options** - One-time payments, recurring subscriptions, or custom pricing
+* **Secure & Compliant** - PCI-compliant with SCA-ready Stripe checkout
+* **Professional Experience** - Seamless payment flows that convert visitors into customers
 
-* Seamless redirection to Stripe-hosted checkout pages for one-time payments after submitting your form.
-* Dynamic form field for the pricing setting.
-* Sending CF7 email after payment success. (webhook is required to setup)
-* PCI-compliant payment processing.
-* Full integration with Stripe Link for faster repeat purchases. (Pro)
+= ✨ Key Features =
 
-[documentation](https://cf7-docs.payaddons.com/basics/contact-form-7-checkout-redirect)
-[online demo](https://payaddons.com/contact-form-7-stripe-redirect-demo/)
+**🔀 Checkout Redirect (Free)**
+Redirect customers to a secure, Stripe-hosted checkout page after form submission. Clean, professional, and handles all payment complexity for you.
 
-🔁 Flexible Subscriptions (Pro)
+* Secure SCA-ready payment processing
+* Dynamic pricing from form fields
+* Custom product descriptions
+* Automatic email notifications after successful payment
+* Stripe Link integration for faster repeat purchases (Pro)
 
-* Create recurring payment plans with custom intervals
-* Automated billing and payment handling
+[View Documentation](https://cf7-docs.payaddons.com/basics/contact-form-7-checkout-redirect) | [Try Demo](https://payaddons.com/contact-form-7-stripe-redirect-demo/)
 
-[documentation](https://cf7-docs.payaddons.com/basics/contact-form-7-checkout-redirect#subscription-payment-settings-pro)
-[online demo](https://payaddons.com/contact-form-7-stripe-redirect-demo/)
+**💳 Credit Card Fields (Pro)**
+Embed credit card payment fields directly into your forms for a seamless on-site checkout experience.
 
-💳 Embedded Credit Card Forms (Pro)
-
-* Integrate credit card fields directly into your forms
-* Support for dynamic pricing options
-* Custom subscription configurations
 * Real-time card validation
+* Custom styling options
+* Dynamic pricing support
+* One-time and subscription payments
+* Reduced checkout friction
 
-[documentation](https://cf7-docs.payaddons.com/basics/contact-form-7-credit-card)
-[online demo](https://payaddons.com/contact-form-7-stripe-credit-card-demo/)
+[View Documentation](https://cf7-docs.payaddons.com/basics/contact-form-7-credit-card) | [Try Demo](https://payaddons.com/contact-form-7-stripe-credit-card-demo/)
 
-💳 Embedded Payment Elements (Pro)
+**🌐 Payment Element - Multiple Methods (Pro)**
+Offer customers their preferred payment method with Stripe's Payment Element. Display multiple options in a single, elegant interface.
 
-* Multiple payment methods with one-time & recurring support, including Credit Cards, Google Pay, ApplePay, WeChat Pay, Alipay, Afterpay, ACH, Klarna, iDEAL, FPX, Grabpay, OXXO, Multibanco, Bancontact, EPS, P24, Giropay, Affirm, and more.
-* Mutiple layouts, dark and light themes, and so on.
-* Dynamic to enable Google Pay & Apple Pay.
+Supported payment methods include:
+* Credit & Debit Cards
+* Google Pay & Apple Pay
+* PayPal (Europe only)
+* Afterpay & Affirm
+* Klarna
+* ACH Direct Debit
+* iDEAL, Bancontact, EPS, Giropay, P24
+* WeChat Pay & Alipay
+* FPX, Grabpay, OXXO, Multibanco
 
-[documentation](https://cf7-docs.payaddons.com/basics/contact-form-7-payment-element)
-[online demo](https://payaddons.com/contact-form-7-stripe-payment-element-demo/)
+Features:
+* Automatic payment method display based on customer location
+* Multiple layout options
+* Dark and light themes
+* Mobile-optimized interface
+* One-time and recurring payment support
 
-📧 Email Notification & Template customization (Pro)
+[View Documentation](https://cf7-docs.payaddons.com/basics/contact-form-7-payment-element) | [Try Demo](https://payaddons.com/contact-form-7-stripe-payment-element-demo/)
 
-We currently offer notifications for three event types, You can design your email templates with built-in placeholder fields like amount, currency, customer email, address, etc...
+**🔄 Recurring Subscriptions (Pro)**
+Create subscription plans with flexible billing intervals and automated payment collection.
 
-* Payment Succeeded
-* Payment Failed
-* Customer Invoice
+* Daily, weekly, monthly, or yearly billing
+* Custom trial periods
+* Automated recurring charges
+* Subscription management
+* Customer portal integration
 
-== External services ==
-This plugin connects to external services to provide payment processing and template functionality.
+[View Documentation](https://cf7-docs.payaddons.com/basics/contact-form-7-checkout-redirect#subscription-payment-settings-pro)
 
-**Stripe Payment Processing**
-The plugin connects to Stripe's API (https://api.stripe.com/v1/) to process payments and manage transactions. - JavaScript library: https://js.stripe.com/v3/. Service provider: Stripe, Inc.
+**📧 Email Notifications (Pro)**
+Keep customers and admins informed with customizable email templates.
 
-**PayAddons Template Service**
-The plugin connects to PayAddons API (https://api.payaddons.com/cf7) to obtain widget templates for enhanced payment form designs. Service provider: PayAddons
+* Payment success notifications
+* Payment failure alerts
+* Customer invoices
+* Custom template design with placeholders (amount, currency, customer details, etc.)
+* Separate notifications for customers and admins
 
-No personal data is transmitted to these services without user consent during payment processing or template requests.
+= 🎯 Perfect For =
+
+* Product sales and order forms
+* Donation and fundraising campaigns
+* Event registrations and ticket sales
+* Membership and subscription sign-ups
+* Service bookings and appointments
+* Course enrollments
+* Digital product downloads
+
+= 🔐 Security & Compliance =
+
+* PCI-DSS compliant payment processing
+* SSL encryption required for live payments
+* SCA (Strong Customer Authentication) ready
+* Secure Stripe-hosted checkout pages
+* No sensitive payment data stored on your server
+
+= 🌍 Supported Countries & Currencies =
+
+Works in all countries where Stripe is available. Accept payments in 135+ currencies.
+
+= 🚀 Pro Features =
+
+Upgrade to Pro for advanced capabilities:
+
+* Credit card embedded fields
+* Payment Element with 15+ payment methods
+* Recurring subscription payments
+* Custom email notifications
+* Stripe Link integration
+* Priority support
+
+[Upgrade to Pro](https://payaddons.com/contact-form-7-stripe-payment/)
+
+= 📚 Documentation & Support =
+
+* [Complete Documentation](https://cf7-docs.payaddons.com/)
+* [Live Demos](https://payaddons.com/contact-form-7-stripe-payment/)
+* Email Support: support@payaddons.com
+
+= Configuration =
+
+1. Navigate to Contact Form 7 > Stripe Settings
+2. Connect your Stripe account (or enter API keys manually)
+3. Configure test/live mode
+4. Set up webhook URL in your Stripe dashboard (required to accept emails)
+5. Customize email templates (Pro version)
+
+For detailed setup instructions, visit our [documentation](https://cf7-docs.payaddons.com/).
 
 == Frequently Asked Questions ==
 
-= Does this plugin only support stripe gateway? What about PayPal? =
-Yes, but Only for the Stripe Account In Europe.
+= Does this work with the free version of Contact Form 7? =
 
-= Does this support recurring payments, like for subscriptions? =
-Yes, you can feel free to provide any subscription.
+Yes! This plugin is fully compatible with the free version of Contact Form 7.
 
-= Does this require an SSL certificate? =
+= What's the difference between Free and Pro versions? =
 
-Yes! In Live Mode, an SSL certificate must be installed on your site to use Stripe.
+The free version includes checkout redirect to Stripe-hosted pages. Pro adds embedded credit card fields, Payment Element with 15+ payment methods, recurring subscriptions, and custom email notifications.
 
-= Does this support both production mode and sandbox mode for testing? =
+= Does this support recurring payments and subscriptions? =
 
-Yes, it does - You can switch them in plugin setting page.
+Yes! The Pro version supports flexible recurring payment plans with custom billing intervals.
 
-= Can I disable WP REST API? =
-No, this plugin is using WP REST API. So please make sure it is opening or just add stripe-express API into the whitelist by some plugins like [disable-json-api](https://wordpress.org/plugins/disable-json-api/).
+= Which payment methods are supported? =
+
+Free version: Credit cards via Stripe Checkout.
+Pro version: Credit cards, Google Pay, Apple Pay, PayPal (Europe), Afterpay, Affirm, ACH, Klarna, iDEAL, Bancontact, and many more.
+
+= Is PayPal supported? =
+
+Yes, but only for Stripe accounts registered in Europe, as this is a Stripe limitation.
+
+= Do I need an SSL certificate? =
+
+Yes, an SSL certificate is required for processing live payments. This is a security requirement for handling payment information.
+
+= Can I test payments before going live? =
+
+Yes! The plugin supports both test mode and live mode. Use Stripe's test mode to verify everything works before accepting real payments.
+
+= Does this support multiple currencies? =
+
+Yes, you can accept payments in any currency supported by Stripe (135+ currencies).
+
+= Can I set dynamic pricing based on form fields? =
+
+Yes! You can use form field values to calculate payment amounts dynamically.
+
+= Will this slow down my website? =
+
+No, the plugin is optimized for performance and only loads Stripe scripts on pages with payment forms.
+
+= Is my customer data secure? =
+
+Yes, all payment processing is handled by Stripe, which is PCI Level 1 certified. No sensitive payment data is stored on your server.
+
+= Can I customize the checkout page appearance? =
+
+With checkout redirect, Stripe provides customization options in your Stripe Dashboard. With embedded fields (Pro), you have full control over styling.
+
+= Does this work with WordPress multisite? =
+
+Yes, the plugin is compatible with WordPress multisite installations.
+
+= Can I disable the WordPress REST API? =
+
+No, this plugin requires the WordPress REST API to function. If you're using a plugin to disable REST API, make sure to whitelist the Stripe endpoints.
+
+= Where can I get support? =
+
+Visit our [documentation](https://cf7-docs.payaddons.com/) or email us at support@payaddons.com.
 
 == Screenshots ==
-1. setting 
-2. stripe checkout redirection
-3. stripe credit card 
-4. stripe payment element 
+
+1. Stripe settings page - Easy configuration and account connection
+2. Checkout redirect - Seamless transition to secure Stripe checkout page
+3. Credit card field - Embedded payment form with real-time validation
+4. Payment Element - Multiple payment methods in one elegant interface
+5. Email notification settings - Customize payment confirmation emails (Pro)
 
 == Changelog ==
 
-= 1.5.0 =
-feat: add redirection receipt shortcode.
-feat: add save metadata option.
-feat: add mix type support for form field.
-feat: add payment_id mail tag.
+= 1.7.0 =
+feat: enhance live/test mode setup.
+feat: add webhook testing & create.
 
-= 1.4.0 =
-feat: add email notifications.
+= 1.6.4 =
+fix: cf7 email not sent for checkout redirection.
 
-= 1.3.0 =
-feat: add payment element field for multiple payment methods.
+= 1.6.3 =
+chore: add more filters.
 
-= 1.2.0 =
-feat: add credit card field.
+= 1.6.2 =
+fix: redirect back won't show success message.
 
-= 1.1.0 =
-feat: add stripe link for checkout redirection.
+= 1.6.1 =
+fix: fix email not sent if zero cost order.
 
-= 1.0.0 =
-First Release
+= 1.6.0 =
+feat: add email template theme settings.
+feat: add override email template option.
+fix: dark mode compatibility fix.
+chore: upgrade stripe lib.
+chore: change plugin display name.
 
 == Upgrade Notice ==
 None.
+
+== External Services ==
+
+This plugin connects to external services to provide payment processing functionality:
+
+**Stripe Payment Processing**
+* Service: Stripe, Inc. (https://stripe.com)
+* API Endpoint: https://api.stripe.com/v1/
+* JavaScript Library: https://js.stripe.com/v3/
+* Purpose: Process credit card payments and manage transactions
+* Privacy Policy: https://stripe.com/privacy
+* Terms of Service: https://stripe.com/legal
+
+When a customer makes a payment, their payment information is transmitted directly to Stripe for secure processing. This includes card details, billing information, and transaction amounts.
+
+**PayAddons Template Service**
+* Service: PayAddons (https://payaddons.com)
+* API Endpoint: https://api.payaddons.com/cf7
+* Purpose: Retrieve widget templates for enhanced payment form designs
+* Privacy Policy: Available at https://payaddons.com/privacy-policy/
+
+No personal data is transmitted to these services without user consent during payment processing or template requests. Payment data is only sent when customers voluntarily submit payment forms.
+
+By using this plugin, you agree to the terms of service and privacy policies of these external services.

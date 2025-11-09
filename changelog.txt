@@ -1,3 +1,7 @@
+= 1.7.0 - 2025-11-09 =
+feat: enhance live/test mode setup.
+feat: add webhook testing & create.
+
 = 1.6.4 - 2025-08-24 =
 fix: cf7 email not sent for checkout redirection.
 

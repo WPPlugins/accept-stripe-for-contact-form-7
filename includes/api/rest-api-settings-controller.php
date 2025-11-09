@@ -50,6 +50,30 @@ class Rest_API_Settings_Controller extends \WP_REST_Controller
 				),
 			)
 		);
+
+		register_rest_route(
+			$this->namespace,
+			$this->rest_base . '/test-webhook-connection',
+			array(
+				array(
+					'methods'             => \WP_REST_Server::EDITABLE,
+					'callback'            => array($this, 'test_webhook_connection'),
+					'permission_callback' => array($this, 'verify_admin'),
+				),
+			)
+		);
+
+		register_rest_route(
+			$this->namespace,
+			$this->rest_base . '/create-webhook-endpoint',
+			array(
+				array(
+					'methods'             => \WP_REST_Server::EDITABLE,
+					'callback'            => array($this, 'create_webhook_endpoint'),
+					'permission_callback' => array($this, 'verify_admin'),
+				),
+			)
+		);
 	}
 
 	function verify_admin(\WP_REST_Request $request)
@@ -107,16 +131,16 @@ class Rest_API_Settings_Controller extends \WP_REST_Controller
 		$sys_settings    = get_option('cf7pa_sys_settings', array());
 		return new \WP_REST_Response(
 			array(
-				'using_connect'        => $stripe_settings['using_connect'],
-				'is_connected'         => $stripe_settings['is_connected'],
-				'test_mode'            => $stripe_settings['test_mode'],
+				'test_mode' => $stripe_settings['test_mode'] ?? true,
 				'test_publishable_key' => $stripe_settings['test_publishable_key'],
 				'live_publishable_key' => $stripe_settings['live_publishable_key'],
-				'test_secret_key'      => $stripe_settings['test_secret_key'],
-				'live_secret_key'      => $stripe_settings['live_secret_key'],
-				'webhook_secret'       => $stripe_settings['webhook_secret'],
-				'default_currency'     => $stripe_settings['default_currency'] ?? 'USD',
-				'enable_logging'       => $sys_settings['enable_logging'],
+				'test_secret_key' => $stripe_settings['test_secret_key'],
+				'live_secret_key' => $stripe_settings['live_secret_key'],
+				'webhook_secret' => $stripe_settings['webhook_secret'],
+				'test_webhook_secret' => $stripe_settings['test_webhook_secret'],
+				'default_currency' => $stripe_settings['default_currency'] ?? 'USD',
+				'enable_logging' => $sys_settings['enable_logging'],
+				'enable_keep_data' => $sys_settings['enable_keep_data'],
 			)
 		);
 	}
@@ -127,35 +151,113 @@ class Rest_API_Settings_Controller extends \WP_REST_Controller
 	 * @param WP_REST_Request $request Full data about the request.
 	 */
 	public function update_settings(\WP_REST_Request $request)
+    {
+        $params = sanitize_post($request->get_params());
+        
+        $stripe_settings = get_option('cf7pa_stripe_settings', []);
+        $stripe_settings['test_mode'] = $params['test_mode'];
+        $stripe_settings['default_currency'] = $params['default_currency'];
+        if ($params['test_publishable_key'] !== null) {
+            $stripe_settings['test_publishable_key'] = $params['test_publishable_key'];
+        }
+        if ($params['live_publishable_key'] !== null) {
+            $stripe_settings['live_publishable_key'] = $params['live_publishable_key'];
+        }
+        if ($params['test_secret_key'] !== null) {
+            $stripe_settings['test_secret_key'] = $params['test_secret_key'];
+        }
+        if ($params['live_secret_key'] !== null) {
+            $stripe_settings['live_secret_key'] = $params['live_secret_key'];
+        }
+        if ($params['webhook_secret'] !== null) {
+            $stripe_settings['webhook_secret'] = $params['webhook_secret'];
+        }
+        if ($params['test_webhook_secret'] !== null) {
+            $stripe_settings['test_webhook_secret'] = $params['test_webhook_secret'];
+        }
+        update_option('cf7pa_stripe_settings', $stripe_settings);
+
+        $sys_settings = get_option('cf7pa_sys_settings', []);
+        $sys_settings['enable_logging'] = $params['enable_logging'];
+        $sys_settings['enable_keep_data'] = $params['enable_keep_data'];
+        update_option('cf7pa_sys_settings', $sys_settings);
+
+        return new \WP_REST_Response($params, 200);
+    }
+
+	public function test_webhook_connection(\WP_REST_Request $request)
 	{
 		$params = sanitize_post($request->get_params());
+		$secret_key = $params['secret_key'];
+		$webhook_url = rest_url(CF7PA_ADDONS_REST_API . 'stripe/webhook');
 
-		$stripe_settings                     = get_option('cf7pa_stripe_settings', array());
-		$stripe_settings['using_connect']    = $params['using_connect'];
-		$stripe_settings['is_connected']     = $params['is_connected'];
-		$stripe_settings['test_mode']        = $params['test_mode'];
-		$stripe_settings['default_currency'] = $params['default_currency'];
-		if ($params['test_publishable_key'] !== null) {
-			$stripe_settings['test_publishable_key'] = $params['test_publishable_key'];
+		$stripe = new \Stripe\StripeClient($secret_key);
+		try {
+			$endpoints = $stripe->webhookEndpoints->all();
+			$found = false;
+			foreach ($endpoints->data as $endpoint) {
+				if ($endpoint->url === $webhook_url && $endpoint->status === 'enabled') {
+					$found = true;
+					break;
+				}
+			}
+			if ($found) {
+				return new \WP_REST_Response(['success' => true], 200);
+			} else {
+				return new \WP_REST_Response(['success' => false, 'message' => 'Webhook endpoint not found. Please add webhook endpoint: ' . $webhook_url], 400);
+			}
+		} catch (\Exception $ex) {
+			return new \WP_REST_Response(['success' => false, 'message' => '' . $ex->getMessage()], 400);
 		}
-		if ($params['live_publishable_key'] !== null) {
-			$stripe_settings['live_publishable_key'] = $params['live_publishable_key'];
-		}
-		if ($params['test_secret_key'] !== null) {
-			$stripe_settings['test_secret_key'] = $params['test_secret_key'];
-		}
-		if ($params['live_secret_key'] !== null) {
-			$stripe_settings['live_secret_key'] = $params['live_secret_key'];
-		}
-		if ($params['webhook_secret'] !== null) {
-			$stripe_settings['webhook_secret'] = $params['webhook_secret'];
-		}
-		update_option('cf7pa_stripe_settings', $stripe_settings);
+	}
 
-		$sys_settings                   = get_option('cf7pa_sys_settings', array());
-		$sys_settings['enable_logging'] = $params['enable_logging'];
-		update_option('cf7pa_sys_settings', $sys_settings);
+	public function create_webhook_endpoint(\WP_Rest_Request $request)
+	{
+		$params = sanitize_post($request->get_params());
+		$secret_key = $params['secret_key'];
+		$webhook_url = 'https://stage.payaddons.com/wp-json/cf7pa/v1/stripe/webhook'; //rest_url(CF7PA_ADDONS_REST_API . 'stripe/webhook');
 
-		return new \WP_REST_Response($params, 200);
+		$result = [];
+		$stripe = new \Stripe\StripeClient($secret_key);
+		try {
+			$endpoints = $stripe->webhookEndpoints->all();
+			$found = false;
+			foreach ($endpoints->data as $endpoint) {
+				if ($endpoint->url === $webhook_url && $endpoint->status === 'enabled') {
+					$found = true;
+					break;
+				}
+			}
+			if ($found) {
+				return new \WP_REST_Response(['success' => false, 'message' => __('This URL is already registered. Please check your existing webhooks in the Stripe Dashboard.', 'accept-stripe-for-contact-form-7')], 400);
+			}
+			$endpoint = $stripe->webhookEndpoints->create([
+				'url' => $webhook_url,
+				'enabled_events' => [
+					'checkout.session.completed',
+					'checkout.session.async_payment_succeeded',
+					'checkout.session.async_payment_failed',
+					'checkout.session.expired',
+					'payment_intent.payment_failed',
+					'payment_intent.succeeded',
+					'payment_intent.amount_capturable_updated',
+					'payment_intent.requires_action',
+					'invoice.payment_succeeded',
+					'invoice.payment_failed',
+				],
+			]);
+			$result['secret'] = $endpoint->secret;
+			$result['livemode'] = $endpoint->livemode;
+			$stripe_settings = get_option('cf7pa_stripe_settings', []);
+			if ($endpoint->livemode) {
+				$stripe_settings['test_webhook_secret'] = $endpoint->secret;
+			} else {
+				$stripe_settings['webhook_secret'] = $endpoint->secret;
+			}
+			update_option('cf7pa_stripe_settings', $stripe_settings);
+			return new \WP_REST_Response(['success' => true, 'data' => $result], 200);
+		} catch (\Exception $ex) {
+			return new \WP_REST_Response(['success' => false, 'message' => '' . $ex->getMessage()], 400);
+		}
 	}
 }
