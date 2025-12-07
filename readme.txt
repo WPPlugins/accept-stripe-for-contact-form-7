@@ -2,9 +2,9 @@
 Contributors: payaddons
 Tags: contact form 7, stripe, payment, credit card, subscription
 Requires at least: 4.9
-Tested up to: 6.8
+Tested up to: 6.9
 Requires PHP: 7.0
-Stable tag: 1.7.0
+Stable tag: 1.7.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -78,7 +78,6 @@ Create subscription plans with flexible billing intervals and automated payment 
 * Custom trial periods
 * Automated recurring charges
 * Subscription management
-* Customer portal integration
 
 [View Documentation](https://cf7-docs.payaddons.com/basics/contact-form-7-checkout-redirect#subscription-payment-settings-pro)
 
