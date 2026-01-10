@@ -159,6 +159,23 @@ class Rest_API_Stripe_Checkout_Controller extends \WP_REST_Controller {
 
 		$result += $submission->get_result();
 
+		// If CF7 determined this submission is spam, stop and return an error.
+		if ( isset( $result['status'] ) && $result['status'] === 'spam' ) {
+			// Use Contact Form 7's spam message when available and sanitize it for output.
+			$cf7_message = isset( $result['message'] ) && $result['message'] !== ''
+				? $result['message']
+				: __( 'Submission identified as spam.', 'accept-stripe-for-contact-form-7' );
+
+			Logger::error( sprintf( 'CF7 simulated submission flagged as spam for form %d: %s', $item->id(), wp_strip_all_tags( $cf7_message ) ) );
+
+			return new \WP_Error(
+				'wpcf7_spam_detected',
+				// sanitize HTML allowed in CF7 messages
+				wp_kses_post( $cf7_message ),
+				array( 'status' => 400 )
+			);
+		}
+
 		$response = array_merge( $result, array(
 			'into' => sprintf( '#%s', $unit_tag ),
 			'invalid_fields' => array(),

@@ -79,16 +79,6 @@ function cf7pa_hidden_field($hidden_fields)
 }
 add_filter('wpcf7_form_hidden_fields', 'cf7pa_hidden_field');
 
-// skip spam if checkout form
-function cf7pa_skip_spam_filter ($skip, $submission) {
-	$checkout_settings = cf7pa_get_form_setting('cf7pa_checkout_form_setting');
-	if (!empty($checkout_settings) && $checkout_settings['enable'] === 'yes') {
-		return true;
-	}
-	return $skip;
-};
-add_filter('wpcf7_skip_spam_check', 'cf7pa_skip_spam_filter', 10, 2);
-
 function cf7pa_add_custom_mail_tags($output, $name, $html, $mail_tag) {
     if ($name === 'payment_intent_id') {
         return isset($_POST['_cf7pa_payment_intent_id']) 

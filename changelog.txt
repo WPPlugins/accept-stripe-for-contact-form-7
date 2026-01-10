@@ -1,3 +1,9 @@
+= 1.7.3 - 2026-01-10 =
+fix: webhook secret doesn't work in test mode.
+
+= 1.7.2 - 2025-12-24 =
+fix: spam turnstile is by pass.
+
 = 1.7.0 - 2025-11-09 =
 feat: enhance live/test mode setup.
 feat: add webhook testing & create.
