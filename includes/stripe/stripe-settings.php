@@ -44,6 +44,11 @@ class Stripe_Settings {
 		$test_mode = self::is_test_mode();
 		return $test_mode ? self::get_setting( 'test_publishable_key' ) : self::get_setting( 'live_publishable_key' );
 	}
+	
+	public static function get_webhook_secret() {
+    $test_mode = self::is_test_mode();
+		return $test_mode? self::get_setting('test_webhook_secret') : self::get_setting('webhook_secret');
+	}
 
 	public static function is_test_mode() {
 		return self::get_setting( 'test_mode' );

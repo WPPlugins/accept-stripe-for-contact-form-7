@@ -35,7 +35,7 @@ class Rest_API_Stripe_Webhooks_Controller extends \WP_REST_Controller {
     public function handle_webhooks( \WP_REST_Request $request ) {
         try {
             // Parse the message body (and check the signature if possible)
-            $webhookSecret = ( Stripe_Settings::is_test_mode() ? Stripe_Settings::get_setting( 'test_webhook_secret' ) : Stripe_Settings::get_setting( 'webhook_secret' ) );
+            $webhookSecret = Stripe_Settings::get_webhook_secret();
             if ( !empty( $webhookSecret ) ) {
                 try {
                     $event = \Stripe\Webhook::constructEvent( $request->get_body(), $request->get_header( 'stripe-signature' ), $webhookSecret );

@@ -129,6 +129,11 @@ class Checkout_Redirect_Setting extends Settings_API {
         $form_fields = $post->scan_form_tags();
         ?>
 		<div id="cf7pacr" class="cf7pa-form-table bg-white p-6 rounded-lg shadow-md">
+			<div class="cf7pa-alert cf7pa-alert-info mb-6">
+				<p><?php 
+        echo esc_html__( 'Customers are sent to Stripe\'s hosted checkout page to complete payment, then returned to your site. No payment field is needed in your form — just enable and configure pricing below.', 'accept-stripe-for-contact-form-7' );
+        ?></p>
+			</div>
 			<div class="mb-8">
 				<div class="space-y-4">
 					<?php 

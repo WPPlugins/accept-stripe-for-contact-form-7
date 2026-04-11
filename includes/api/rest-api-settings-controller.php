@@ -74,6 +74,94 @@ class Rest_API_Settings_Controller extends \WP_REST_Controller
 				),
 			)
 		);
+
+		register_rest_route(
+			$this->namespace,
+			'templates/import',
+			array(
+				array(
+					'methods'             => \WP_REST_Server::CREATABLE,
+					'callback'            => array($this, 'import_template'),
+					'permission_callback' => array($this, 'verify_admin'),
+					'args'                => array(
+						'index' => array(
+							'required'          => true,
+							'type'              => 'integer',
+							'sanitize_callback' => 'absint',
+						),
+					),
+				),
+			)
+		);
+	}
+
+	/**
+	 * Import a CF7 template: creates a wpcf7_contact_form post and writes
+	 * Stripe payment settings meta so the form is immediately configured.
+	 *
+	 * @param \WP_REST_Request $request
+	 * @return \WP_REST_Response|\WP_Error
+	 */
+	public function import_template( \WP_REST_Request $request ) {
+		$index = (int) $request->get_param( 'index' );
+
+		$json_path = CF7PA_ADDONS_PATH . 'includes/templates/cf7/templates.json';
+		if ( ! file_exists( $json_path ) ) {
+			return new \WP_Error( 'not_found', 'Templates file not found.', array( 'status' => 404 ) );
+		}
+
+		$templates = json_decode( file_get_contents( $json_path ), true );
+		if ( ! isset( $templates[ $index ] ) ) {
+			return new \WP_Error( 'not_found', 'Template not found.', array( 'status' => 404 ) );
+		}
+
+		$template = $templates[ $index ];
+
+		if ( 'pro' === $template['plan'] && ! \CF7PA_Pay_Addons\Shared\Security_Utils::is_pro() ) {
+			return new \WP_Error( 'forbidden', 'A Pro licence is required for this template.', array( 'status' => 403 ) );
+		}
+
+		$form_id = wp_insert_post( array(
+			'post_title'  => sanitize_text_field( $template['name'] ),
+			'post_status' => 'publish',
+			'post_type'   => 'wpcf7_contact_form',
+		) );
+
+		if ( is_wp_error( $form_id ) ) {
+			return new \WP_Error( 'create_failed', 'Failed to create the contact form.', array( 'status' => 500 ) );
+		}
+
+		update_post_meta( $form_id, '_form', $template['form_code'] );
+		update_post_meta( $form_id, '_locale', get_locale() );
+
+		$domain         = wp_parse_url( get_bloginfo( 'url' ), PHP_URL_HOST );
+		$default_sender = get_bloginfo( 'name' ) . ' <wordpress@' . $domain . '>';
+		update_post_meta( $form_id, '_mail', array(
+			'active'             => true,
+			'recipient'          => '[_site_admin_email]',
+			'subject'            => get_bloginfo( 'name' ) . ': ' . sanitize_text_field( $template['name'] ),
+			'sender'             => $default_sender,
+			'body'               => "From: [your-name] <[your-email]>\n\n[your-message]\n\n--\nThis e-mail was sent from a contact form on [_site_title] ([_site_url])",
+			'additional_headers' => 'Reply-To: [your-email]',
+			'attachments'        => '',
+			'use_html'           => false,
+			'exclude_blank'      => false,
+		) );
+
+		if ( ! empty( $template['payment_settings'] ) ) {
+			$ps = $template['payment_settings'];
+			if ( ! empty( $ps['redirect_setting'] ) ) {
+				update_post_meta( $form_id, 'cf7pa_checkout_redirect_setting', $ps['redirect_setting'] );
+			}
+			if ( ! empty( $ps['form_setting'] ) ) {
+				update_post_meta( $form_id, 'cf7pa_checkout_form_setting', $ps['form_setting'] );
+			}
+		}
+
+		return rest_ensure_response( array(
+			'form_id'  => $form_id,
+			'edit_url' => esc_url_raw( admin_url( 'admin.php?page=wpcf7&action=edit&post=' . $form_id ) ),
+		) );
 	}
 
 	function verify_admin(\WP_REST_Request $request)

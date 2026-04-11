@@ -21,6 +21,15 @@ $is_premium = cf7pa_fs()->can_use_premium_code__premium_only();
 					Emails (Pro)
 				</a>
 			</li>
+			<li class="mr-2">
+				<a href="#templates" class="cf7pa-nav-item group">
+					<svg fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+						<path d="M5 3a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2V5a2 2 0 00-2-2H5zM5 11a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2v-2a2 2 0 00-2-2H5zM11 5a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V5zM11 13a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
+					</svg>
+					<span>Templates</span>
+					<span class="ml-1 inline-flex items-center rounded-full bg-orange-100 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-orange-700 border border-orange-200">NEW</span>
+				</a>
+			</li>
 		</ul>
     <?php if (!cf7pa_fs()->can_use_premium_code()) { ?>
       <div class="inline-flex items-center">
@@ -42,6 +51,7 @@ $is_premium = cf7pa_fs()->can_use_premium_code__premium_only();
 		if ( $is_premium ) {
 			require_once CF7PA_ADDONS_PATH . '/includes/admin/templates/emails.php';
 		}
+		require_once CF7PA_ADDONS_PATH . '/includes/admin/templates/templates.php';
 		?>
 	</div>
 </div>
