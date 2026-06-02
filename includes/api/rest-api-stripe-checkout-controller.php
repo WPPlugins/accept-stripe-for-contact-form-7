@@ -217,6 +217,14 @@ class Rest_API_Stripe_Checkout_Controller extends \WP_REST_Controller {
 						$checkout_submission->set_supported_payment_methods(explode('|', $supported_payment_methods));
 					}
 					$checkout_submission->process($response, $submission);
+
+					// Payment intent created successfully — store a short-lived transient so that
+					// the subsequent wpcf7.submit() call (for mail delivery) can skip the already-
+					// consumed spam token (e.g. Turnstile is single-use).
+					if ( isset( $response['status'] ) && $response['status'] === 'stripe-checkout-success' ) {
+						$transient_key = 'cf7pa_pay_verified_' . md5( $item->id() . '_' . $unit_tag );
+						set_transient( $transient_key, 1, 5 * MINUTE_IN_SECONDS );
+					}
 				} else {
 					$response['status'] = 'stripe-invalid';
 					$response['message'] = "Submission class not found: {$submission_class}";

@@ -1,3 +1,10 @@
+= 1.8.2 - 2026-05-23 =
+fix: spam doesn't work on credit card and payment element.
+fix: shortcode field doesn't work as expected.
+
+= 1.8.1 - 2026-05-21 =
+fix: sr status no dom.
+
 = 1.8.0 - 2026-04-06 =
 feat: add templates.
 tweak: add instruction under tabs.

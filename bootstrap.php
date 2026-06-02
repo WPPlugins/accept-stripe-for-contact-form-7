@@ -86,6 +86,38 @@ final class Bootstrap {
             9,
             0
         );
+        // Skip the spam check for the final CF7 mail submission when payment was already
+        // verified in the plugin's REST API (Turnstile token is single-use and gets
+        // consumed during the REST API call, so the second CF7 submit would fail without this).
+        // Uses the same wpcf7_skip_spam_check hook that CF7's own Stripe module uses.
+        add_filter(
+            'wpcf7_skip_spam_check',
+            [$this, 'skip_spam_check_for_payment_verified'],
+            10,
+            2
+        );
+    }
+
+    /**
+     * After payment intent creation the REST handler stores a short-lived transient.
+     * On the subsequent wpcf7.submit() call for mail delivery we skip spam re-checking
+     * entirely, mirroring the pattern used by CF7's built-in Stripe module.
+     */
+    public function skip_spam_check_for_payment_verified( $skip_spam_check, $submission ) {
+        if ( $skip_spam_check ) {
+            return $skip_spam_check;
+        }
+        $unit_tag = ( isset( $_POST['_wpcf7_unit_tag'] ) ? wpcf7_sanitize_unit_tag( sanitize_text_field( wp_unslash( $_POST['_wpcf7_unit_tag'] ) ) ) : '' );
+        $form_id = ( isset( $_POST['_wpcf7'] ) ? (int) $_POST['_wpcf7'] : 0 );
+        if ( $unit_tag && $form_id ) {
+            $transient_key = 'cf7pa_pay_verified_' . md5( $form_id . '_' . $unit_tag );
+            if ( get_transient( $transient_key ) ) {
+                delete_transient( $transient_key );
+                return true;
+                // skip spam check — payment already verified
+            }
+        }
+        return $skip_spam_check;
     }
 
     public function add_plugin_action_link( $actions ) {
