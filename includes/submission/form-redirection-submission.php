@@ -50,9 +50,12 @@ class Form_Redirection_Submission extends Base_Submission
 			} else {
 				$checkout_session = $this->create_session_checkout($form_data);
 				$redirect_link = $checkout_session->url;
-				
-				// Store POST data in transient forlater use
+
+				// Store POST data in transient for later use
 				$this->store_post_data_by_transient($checkout_session->id);
+
+				// Record a pending transaction
+				$this->record_transaction( $checkout_session, $submission, $form_id );
 			}
 			$response['status'] = 'stripe-checkout-success';
 			$response['redirectUrl'] = $redirect_link;
@@ -63,6 +66,47 @@ class Form_Redirection_Submission extends Base_Submission
 
 			Logger::error('create session checkout failed:' . $e->getMessage());
 		}
+	}
+
+	protected function record_transaction( $session, $submission, $form_id ) {
+		// Collect safe form field values (exclude CF7 internal _-prefixed fields)
+		$raw_data  = $submission->get_posted_data();
+		$form_data = array();
+		foreach ( $raw_data as $key => $value ) {
+			if ( strpos( $key, '_' ) !== 0 ) {
+				$form_data[ $key ] = is_array( $value ) ? implode( ', ', $value ) : $value;
+			}
+		}
+
+		$form_settings   = $this->get_form_settings( $raw_data );
+		$is_subscription = $this->is_subscription( $form_settings );
+
+		$args = array(
+			'transaction_id'  => $session->id,
+			'form_id'         => $form_id,
+			'form_name'       => $this->get_contact_form()->title(),
+			'user_id'         => get_current_user_id() ?: null,
+			'user_ip'         => \CF7PA_Pay_Addons\Shared\Utils::get_client_ip(),
+			'user_agent'      => isset( $_SERVER['HTTP_USER_AGENT'] ) ? sanitize_textarea_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ) ) : '',
+			'customer_email'  => isset( $session->customer_email ) ? $session->customer_email : '',
+			'amount'          => isset( $session->amount_total ) ? $session->amount_total : 0,
+			'currency'        => isset( $session->currency ) ? strtoupper( $session->currency ) : '',
+			'recurring'       => $is_subscription ? 1 : 0,
+			'payment_method'  => isset( $session->payment_method_types[0] ) ? $session->payment_method_types[0] : '',
+			'payment_status'  => 'pending',
+			'form_data'       => $form_data,
+			'source'          => isset( $session->payment_method_types[0] ) ? $session->payment_method_types[0] : '',
+		);
+
+		if ( $is_subscription ) {
+			$args['recurring_interval'] = $form_settings['sub_interval_field'] ?? null;
+			$args['recurring_count']    = $form_settings['sub_interval_count_field'] ?? null;
+		}
+
+		$args = apply_filters( 'cf7pa_pay_addons/form/insert_transaction', $args );
+
+		$txn_query = new \CF7PA_Pay_Addons\Database\Transaction_Query();
+		$txn_query->insert_transaction( $session->id, $args );
 	}
 
 	public function create_session_checkout($contact_form_data) {
@@ -166,7 +210,7 @@ class Form_Redirection_Submission extends Base_Submission
 		}
 
 		if(!empty($form_settings['email_field'])) {
-			$checkout_session['customer_email'] = $form_settings['email_field']; 
+			$checkout_session['customer_email'] = $form_settings['email_field'];
 		}
 
 		if($checkout_session['mode'] == 'payment' && !empty($form_settings['submit_type'])) {
@@ -189,7 +233,9 @@ class Form_Redirection_Submission extends Base_Submission
 			];	
 		}
 		
-		$checkout_session['customer_creation'] = 'always';
+		if (!$is_subscription) {
+			$checkout_session['customer_creation'] = 'always';
+		}
 		$checkout_session['payment_intent_data'] = [];
 		$checkout_session['subscription_data'] = [];
 		$metadata = $this->get_form_metadata($contact_form_data, $save_metadata);

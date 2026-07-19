@@ -71,6 +71,7 @@ class Base_Submission {
         $processed_fields = [];
         $field_types = [
             'email_field',
+            'fullname_field',
             'onetime_currency_field',
             'onetime_quantity_field',
             'onetime_amount_field',

@@ -59,15 +59,24 @@ class Rest_API_Stripe_Webhooks_Controller extends \WP_REST_Controller {
                 case 'checkout.session.completed':
                 case 'checkout.session.async_payment_succeeded':
                 case 'checkout.session.async_payment_failed':
-                    $this->trigger_contact_form_7_submit( $object['id'], [
-                        'payment_intent_id'   => $object['payment_intent'],
-                        'session_checkout_id' => $object['id'],
-                    ] );
                     if ( $type == 'checkout.session.completed' ) {
+                        // Update transaction to success
+                        Logger::info( 'Webhook received! Checkout session event ' . $object['id'] . ' completed' );
+                        $txn_query = new \CF7PA_Pay_Addons\Database\Transaction_Query();
+                        $txn_query->update_by_transaction_id( $object['id'], [
+                            'payment_status' => 'success',
+                            'customer_name'  => $object['customer_details']['name'] ?? '',
+                            'customer_email' => $object['customer_details']['email'] ?? '',
+                            'payment_method' => $object['payment_method_types'][0] ?? '',
+                        ] );
                         // if amount is 0, it is a free checkout, also send the success email
                         if ( $object['amount_total'] == 0 ) {
                         }
                     }
+                    $this->trigger_contact_form_7_submit( $object['id'], [
+                        'payment_intent_id'   => $object['payment_intent'],
+                        'session_checkout_id' => $object['id'],
+                    ] );
                     // do nothing
                     break;
                 case 'charge.succeeded':
@@ -82,11 +91,36 @@ class Rest_API_Stripe_Webhooks_Controller extends \WP_REST_Controller {
                     $intent = $object;
                     $error_message = ( $intent->last_payment_error ? $intent->last_payment_error->message : '' );
                     Logger::info( 'Webhook received! PaymentIntent event ' . $intent['id'] . ' failed:' . $error_message );
+                    // Update transaction to failed
+                    $txn_query_fail = new \CF7PA_Pay_Addons\Database\Transaction_Query();
+                    $txn_query_fail->update_by_transaction_id( $intent['id'], [
+                        'payment_status' => 'failed',
+                        'comment'        => $error_message,
+                    ] );
                     break;
                 case 'payment_intent.succeeded':
                     $intent = $object;
                     // Process valid response.
                     Logger::info( 'Webhook received! PaymentIntent event ' . $intent['id'] . ' succeeded' );
+                    // Re-fetch PaymentIntent with payment_method expanded (not available in webhook by default)
+                    $pi = \CF7PA_Pay_Addons\Stripe\Stripe_API::retrieve_payment_intent( $intent['id'], [
+                        'expand' => ['payment_method'],
+                    ] );
+                    $update_data = [
+                        'payment_status' => 'success',
+                        'meta_data'      => $pi->metadata ?? null,
+                    ];
+                    if ( !empty( $pi->payment_method->type ) ) {
+                        $update_data['payment_method'] = $pi->payment_method->type;
+                    }
+                    if ( !empty( $pi->payment_method->billing_details->name ) ) {
+                        $update_data['customer_name'] = $pi->payment_method->billing_details->name;
+                    }
+                    if ( !empty( $pi->payment_method->billing_details->email ) ) {
+                        $update_data['customer_email'] = $pi->payment_method->billing_details->email;
+                    }
+                    $txn_query_ok = new \CF7PA_Pay_Addons\Database\Transaction_Query();
+                    $txn_query_ok->update_by_transaction_id( $intent['id'], $update_data );
                     break;
             }
             Stripe_Webhook_State::set_last_webhook_success_at( $event['created'] );

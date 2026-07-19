@@ -1,3 +1,7 @@
+= 2.0.0 - 2026-07-20 =
+feat: add transaction page & report.
+feat: add fullname field to checkout settings and submission handling.
+
 = 1.8.2 - 2026-05-23 =
 fix: spam doesn't work on credit card and payment element.
 fix: shortcode field doesn't work as expected.

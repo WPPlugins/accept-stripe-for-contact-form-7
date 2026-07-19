@@ -268,4 +268,21 @@ class Utils {
 	public static function format_stripe_desc( $name, $desc ) {
 		return $name . ( $desc ? ' - ' . $desc : '' );
 	}
+
+	public static function get_client_ip() {
+		if ( ! empty( $_SERVER['HTTP_CLIENT_IP'] ) ) {
+			$ip = sanitize_text_field( wp_unslash( $_SERVER['HTTP_CLIENT_IP'] ) );
+		} elseif ( ! empty( $_SERVER['HTTP_X_FORWARDED_FOR'] ) ) {
+			$ip       = sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_FORWARDED_FOR'] ) );
+			$ip_array = explode( ',', $ip );
+			$ip       = trim( $ip_array[0] );
+		} else {
+			$ip = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '127.0.0.1';
+		}
+		$ip = filter_var( $ip, FILTER_VALIDATE_IP );
+		if ( false === $ip ) {
+			$ip = '127.0.0.1';
+		}
+		return apply_filters( 'cf7pa_get_client_ip', $ip );
+	}
 }

@@ -12,6 +12,8 @@ use CF7PA_Pay_Addons\API\Rest_API_Stripe_Checkout_Controller;
 use CF7PA_Pay_Addons\API\Rest_API_Stripe_Webhooks_Controller;
 use CF7PA_Pay_Addons\API\Rest_API_Settings_Controller;
 use CF7PA_Pay_Addons\API\Rest_API_Emails_Controller;
+use CF7PA_Pay_Addons\API\Rest_API_Transaction_Controller;
+use CF7PA_Pay_Addons\Database\Database_Updater;
 final class Bootstrap {
     use Admin;
     // instance container
@@ -26,6 +28,7 @@ final class Bootstrap {
 
     public function __construct() {
         if ( $this->is_compatible() ) {
+            new Database_Updater();
             // register hooks
             $this->register_hooks();
         }
@@ -131,10 +134,12 @@ final class Bootstrap {
         $email_api = new Rest_API_Emails_Controller();
         $stripe_api = new Rest_API_Stripe_Checkout_Controller();
         $webhooks_api = new Rest_API_Stripe_Webhooks_Controller();
+        $txn_api = new Rest_API_Transaction_Controller();
         $settings_api->register_routes();
         $email_api->register_routes();
         $webhooks_api->register_routes();
         $stripe_api->register_routes();
+        $txn_api->register_routes();
     }
 
     public function enqueue_scripts() {

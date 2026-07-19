@@ -24,6 +24,21 @@ trait Admin
             $svg_img,
             30
         );
+        add_submenu_page(
+            'contact-form-7-pay-addons',
+            __( 'Transactions', 'accept-stripe-for-contact-form-7' ),
+            __( 'Transactions', 'accept-stripe-for-contact-form-7' ),
+            'manage_options',
+            'contact-form-7-pay-addons-transactions',
+            array($this, 'cf7pa_transactions_page')
+        );
+    }
+
+    /**
+     * Render the transactions page.
+     */
+    public function cf7pa_transactions_page() {
+        require_once CF7PA_ADDONS_PATH . '/includes/admin/pages/transactions.php';
     }
 
     /**
@@ -32,7 +47,12 @@ trait Admin
      * @since 1.0.0
      */
     public function admin_enqueue_scripts( $hook ) {
-        $support_pages = ['contact-form-7-pay-addons', 'wpcf7-new', 'wpcf7'];
+        $support_pages = [
+            'contact-form-7-pay-addons',
+            'contact-form-7-pay-addons-transactions',
+            'wpcf7-new',
+            'wpcf7'
+        ];
         if ( isset( $_GET['page'] ) && in_array( $_GET['page'], $support_pages ) ) {
             wp_enqueue_script( 'wp-color-picker' );
             wp_enqueue_style( 'wp-color-picker' );
