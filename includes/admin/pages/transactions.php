@@ -224,7 +224,19 @@ $display_currency = $chart_currency;
                 <td class="p-4 text-sm text-slate-500"><?php echo esc_html( date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), strtotime( $txn['created_at'] ) ) ); ?></td>
                 <td class="p-4 text-center">
                   <button type="button" class="cf7pa-view-btn text-indigo-600 hover:text-indigo-800 font-semibold text-sm" data-id="<?php echo esc_attr( $txn['id'] ); ?>">View</button>
-                  <button type="button" class="cf7pa-delete-btn text-red-500 hover:text-red-700 font-semibold text-sm ml-4" data-id="<?php echo esc_attr( $txn['id'] ); ?>">Delete</button>
+                  <?php
+                    /**
+                     * Fires inside the Actions column of each transaction row.
+                     *
+                     * Use this to inject custom buttons, links, or other controls.
+                     * The full transaction row is passed so you can render whatever
+                     * you need — e.g. a "Retry" button that calls the retry REST API.
+                     *
+                     * @param array $txn  The full transaction row (associative array).
+                     */
+                    do_action( 'cf7pa_pay_addons/transaction/actions_column', $txn );
+                  ?>
+                  <button type="button" class="cf7pa-delete-btn text-red-500 hover:text-red-700 font-semibold text-sm ml-3" data-id="<?php echo esc_attr( $txn['id'] ); ?>">Delete</button>
                 </td>
               </tr>
             <?php endforeach; ?>

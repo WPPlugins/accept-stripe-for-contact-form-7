@@ -1,3 +1,9 @@
+= 2.0.2 - 2026-09-11 =
+feat: add cf7pa_pay_addons/transaction/actions_column action to support customize actions.
+
+= 2.0.1 - 2026-08-05 =
+fix: session checkout metadata missing in merge fields if subscription.
+
 = 2.0.0 - 2026-07-20 =
 feat: add transaction page & report.
 feat: add fullname field to checkout settings and submission handling.

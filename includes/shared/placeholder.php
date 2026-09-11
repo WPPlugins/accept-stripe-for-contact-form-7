@@ -13,12 +13,26 @@ class Placeholder
 {
   public static function get_receipt_placeholders($payment_intent_id, $last_payment_error = [])
   {
-    $payment_intent = Stripe_API::retrieve_payment_intent($payment_intent_id, ['expand' => ['customer', 'payment_method', 'latest_charge']]);
+    // Use raw API request instead of SDK so that invoice.subscription expand
+    // works reliably across Stripe API versions.
+    $payment_intent = Stripe_API::request([
+      'expand' => [
+        'customer',
+        'payment_method',
+        'latest_charge',
+        'invoice',
+        'invoice.subscription',
+      ]
+    ], 'payment_intents/' . $payment_intent_id, 'GET');
+
+    if (is_object($payment_intent)) {
+      $payment_intent = json_decode(json_encode($payment_intent), true);
+    }
 
     $placeholders = array();
-    $billDetail = $payment_intent['payment_method']['billing_details'];
-    $shippingDetail = $payment_intent['shipping'];
-    $charge = $payment_intent['latest_charge'];
+    $billDetail = $payment_intent['payment_method']['billing_details'] ?? [];
+    $shippingDetail = $payment_intent['shipping'] ?? [];
+    $charge = $payment_intent['latest_charge'] ?? [];
 
     // Get customer object
     $customer = null;
@@ -31,7 +45,7 @@ class Placeholder
 
     // Set basic payment intent info
     $placeholders['payment_intent_id'] = $payment_intent['id'];
-    $placeholders['description'] = $payment_intent['description'];
+    $placeholders['description'] = $payment_intent['description'] ?? '';
     $placeholders['currency'] = $payment_intent['currency'];
     $placeholders['amount'] = Utils::format_stripe_amount($payment_intent['amount']);
     $placeholders['created'] = Utils::format_stripe_date($payment_intent['created']);
@@ -45,22 +59,20 @@ class Placeholder
     // Handle shipping details with shared logic
     self::set_shipping_placeholders($shippingDetail, $placeholders);
 
-    // Set payment method details
-    $placeholders['payment_method.type'] = $payment_intent['payment_method']['type'];
+    // Set payment method details — may be empty for failed payments
+    $placeholders['payment_method.type'] = $payment_intent['payment_method']['type'] ?? '';
     $placeholders['payment_method.card.brand'] = $payment_intent['payment_method']['card']['brand'] ?? '';
     $placeholders['payment_method.card.last4'] = $payment_intent['payment_method']['card']['last4'] ?? '';
 
-    // Handle metadata
-    if (!empty($payment_intent['metadata'])) {
-      self::append_metadata_placeholder($payment_intent, $placeholders);
-    }
+    // Handle metadata (PI metadata + subscription metadata from expanded invoice)
+    self::append_metadata_placeholder($payment_intent, $placeholders);
 
     // Error handling
     if (!empty($last_payment_error)) {
       $placeholders['error.message'] = $last_payment_error['message'];
     }
 
-    $placeholders['receipt.url'] = $charge['receipt_url'];
+    $placeholders['receipt.url'] = $charge['receipt_url'] ?? '';
 
     return $placeholders;
   }
@@ -218,10 +230,29 @@ class Placeholder
   }
 
   public static function append_metadata_placeholder( &$payment_intent, &$placeholders ) {
-        $placeholders['metadata'] = json_encode( $payment_intent['metadata'] );
-        $payment_intent_metadata = $payment_intent['metadata']->toArray();
-        foreach ( $payment_intent_metadata as $k => $v ) {
-            $placeholders['metadata.' . $k] = $v;
+        if (!empty($payment_intent['metadata'])) {
+          $placeholders['metadata'] = json_encode( $payment_intent['metadata'] );
+          $pi_metadata = is_array($payment_intent['metadata'])
+            ? $payment_intent['metadata']
+            : $payment_intent['metadata']->toArray();
+          foreach ( $pi_metadata as $k => $v ) {
+              $placeholders['metadata.' . $k] = $v;
+          }
+        }
+        // Read subscription metadata from expanded invoice (subscription checkouts).
+        $invoice = $payment_intent['invoice'] ?? null;
+        if (!empty($invoice)) {
+          $subscription = $invoice['subscription'] ?? null;
+          if (!empty($subscription) && !empty($subscription['metadata'])) {
+            $sub_metadata = is_array($subscription['metadata'])
+              ? $subscription['metadata']
+              : $subscription['metadata']->toArray();
+            foreach ( $sub_metadata as $k => $v ) {
+                if (!isset($placeholders['metadata.' . $k])) {
+                    $placeholders['metadata.' . $k] = $v;
+                }
+            }
+          }
         }
     }
 }
