@@ -199,6 +199,13 @@ class Form_Redirection_Submission extends Base_Submission
 
 		if ($form_settings['automatic_tax'] == 'yes') {
 			$checkout_session['automatic_tax'] = ['enabled' => true];
+
+			if (!$is_subscription) {
+				$checkout_session['invoice_creation'] = ['enabled' => true];
+			}
+		}
+
+		if ($form_settings['tax_id_collection'] == 'yes') {
 			$checkout_session['tax_id_collection'] = [
 				'enabled' => true,
 				'required' => 'if_supported',

@@ -1,3 +1,7 @@
+= 2.0.4 - 2026-11-08 =
+feat: add tax ID collection setting in checkout.
+feat: enable invoice create if auto tax enable.
+
 = 2.0.2 - 2026-09-11 =
 feat: add cf7pa_pay_addons/transaction/actions_column action to support customize actions.
 

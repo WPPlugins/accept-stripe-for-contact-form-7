@@ -72,6 +72,13 @@ class Controls {
         'label' => esc_html__('Enable automatic taxes', 'accept-stripe-for-contact-form-7'),
         'value' => $settings['automatic_tax'],
       ],
+      'tax_id_collection' => [
+        'type' => 'checkbox',
+        'label' => esc_html__('Collect business tax ID', 'accept-stripe-for-contact-form-7'),
+        'value' => $settings['tax_id_collection'],
+        'desc_tip' => true,
+        'description' => esc_html__('Ask business customers to enter their tax ID (e.g. VAT number) at checkout. This is intended for B2B transactions only — do not enable for B2C stores.', 'accept-stripe-for-contact-form-7'),
+      ],
       'tax_behavior' => [
         'type' => 'dropdown',
         'label' =>  esc_html__('Tax Behaviors', 'accept-stripe-for-contact-form-7'),
