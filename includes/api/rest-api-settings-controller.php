@@ -303,7 +303,7 @@ class Rest_API_Settings_Controller extends \WP_REST_Controller
 	{
 		$params = sanitize_post($request->get_params());
 		$secret_key = $params['secret_key'];
-		$webhook_url = 'https://stage.payaddons.com/wp-json/cf7pa/v1/stripe/webhook'; //rest_url(CF7PA_ADDONS_REST_API . 'stripe/webhook');
+		$webhook_url = rest_url(CF7PA_ADDONS_REST_API . 'stripe/webhook');
 
 		$result = [];
 		$stripe = new \Stripe\StripeClient($secret_key);

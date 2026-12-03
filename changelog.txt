@@ -1,3 +1,8 @@
+= 2.0.5 - 2026-12-02 =
+feat: add independent invoice creation setting for one-time payments and pass form metadata to invoice data.
+tweak: reorder automatic tax after tax ID collection, hide tax behavior when automatic tax is disabled, and add tooltip descriptions for automatic tax and terms of service.
+fix: remove hardcoded webhook creation URL.
+
 = 2.0.4 - 2026-11-08 =
 feat: add tax ID collection setting in checkout.
 feat: enable invoice create if auto tax enable.

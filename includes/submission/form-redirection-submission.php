@@ -199,10 +199,6 @@ class Form_Redirection_Submission extends Base_Submission
 
 		if ($form_settings['automatic_tax'] == 'yes') {
 			$checkout_session['automatic_tax'] = ['enabled' => true];
-
-			if (!$is_subscription) {
-				$checkout_session['invoice_creation'] = ['enabled' => true];
-			}
 		}
 
 		if ($form_settings['tax_id_collection'] == 'yes') {
@@ -251,6 +247,16 @@ class Form_Redirection_Submission extends Base_Submission
 		}
 		if ($is_subscription && !empty($metadata)) {
 			$checkout_session['subscription_data']['metadata'] = $metadata;
+		}
+		if (!$is_subscription && !empty($form_settings['invoice_creation']) && $form_settings['invoice_creation'] == 'yes') {
+			$checkout_session['invoice_creation'] = [
+				'enabled' => true,
+			];
+			if (!empty($metadata)) {
+				$checkout_session['invoice_creation']['invoice_data'] = [
+					'metadata' => $metadata,
+				];
+			}
 		}
 		$checkout_session['metadata'] = $metadata;
 

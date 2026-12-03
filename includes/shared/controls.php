@@ -67,10 +67,12 @@ class Controls {
         'label' => esc_html__('Enable promotion', 'accept-stripe-for-contact-form-7'),
         'value' => $settings['allow_promotion_codes'],
       ],
-      'automatic_tax' => [
+      'invoice_creation' => [
         'type' => 'checkbox',
-        'label' => esc_html__('Enable automatic taxes', 'accept-stripe-for-contact-form-7'),
-        'value' => $settings['automatic_tax'],
+        'label' => esc_html__('Enable invoice creation', 'accept-stripe-for-contact-form-7'),
+        'value' => $settings['invoice_creation'],
+        'desc_tip' => true,
+        'description' => esc_html__('Generate a post-purchase invoice for one-time payments. Subscriptions automatically generate invoices.', 'accept-stripe-for-contact-form-7'),
       ],
       'tax_id_collection' => [
         'type' => 'checkbox',
@@ -78,6 +80,13 @@ class Controls {
         'value' => $settings['tax_id_collection'],
         'desc_tip' => true,
         'description' => esc_html__('Ask business customers to enter their tax ID (e.g. VAT number) at checkout. This is intended for B2B transactions only — do not enable for B2C stores.', 'accept-stripe-for-contact-form-7'),
+      ],
+      'automatic_tax' => [
+        'type' => 'checkbox',
+        'label' => esc_html__('Enable automatic taxes', 'accept-stripe-for-contact-form-7'),
+        'value' => $settings['automatic_tax'],
+        'desc_tip' => true,
+        'description' => esc_html__('Automatically calculate taxes at checkout. Requires Stripe Tax and tax registrations to be set up in your Stripe Dashboard, along with collecting a customer address.', 'accept-stripe-for-contact-form-7'),
       ],
       'tax_behavior' => [
         'type' => 'dropdown',
@@ -97,6 +106,8 @@ class Controls {
         'type' => 'checkbox',
         'label' => esc_html__('Enable terms of service', 'accept-stripe-for-contact-form-7'),
         'value' => $settings['terms_of_service'],
+        'desc_tip' => true,
+        'description' => esc_html__('Require customers to accept your Terms of Service before paying. Make sure your Terms of Service URL is configured under Business public details in your Stripe Dashboard.', 'accept-stripe-for-contact-form-7'),
       ],
       'shipping_address_collection' => [
         'type' => 'multiselect',
